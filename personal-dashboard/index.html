@@ -1,0 +1,46 @@
+---
+layout: null
+sitemap: false
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Desk</title>
+<style>
+  :root { --bg: #f4f3fa; --fg: #6b6d7a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #15161c; --fg: #9a9cab; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+               font: 15px/1.5 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  #f { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; }
+  #m { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+       padding: 0 16px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="m">Loading…</div>
+<iframe id="f" title="Desk" referrerpolicy="no-referrer"></iframe>
+<script>
+/* This page holds no data. The content lives on a private machine that only answers
+   devices signed in to its owner's Tailscale network; everyone else gets the message below. */
+(function () {
+  var BASE = "https://mac-mini.tailbf5073.ts.net/";
+  var m = document.getElementById("m"), f = document.getElementById("f");
+  var ctl = window.AbortController ? new AbortController() : null;
+  var done = false;
+  function fail() { if (done) return; done = true; m.textContent = "This page is not available."; }
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); fail(); }, 8000);
+  fetch(BASE + "ping", { mode: "no-cors", cache: "no-store", signal: ctl ? ctl.signal : undefined })
+    .then(function () {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      f.src = BASE; f.style.display = "block"; m.style.display = "none";
+    })
+    .catch(fail);
+})();
+</script>
+</body>
+</html>
