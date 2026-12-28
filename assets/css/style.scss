@@ -397,6 +397,8 @@ section ul > li:hover::before,
 
 .entry-logo { height: 36px; width: auto; margin: 5px 0 0 20px; }
 .entry-logo.is-wide { height: 26px; }
+.entry-logo { transition: transform .35s cubic-bezier(.3, .7, .2, 1); }
+.entry:hover .entry-logo { transform: scale(1.08); }
 
 /* dark ground: a light plate keeps the logos' own colours readable */
 @media (prefers-color-scheme: dark) {
@@ -426,6 +428,16 @@ details.news-more > summary::before { content: none; }
 details.news-more > summary:hover { color: var(--acc); }
 details.news-more .nm-chevron { display: inline-flex; transition: transform .3s ease; }
 details.news-more[open] .nm-chevron { transform: rotate(180deg); }
+/* the older items slide in one by one */
+@keyframes nm-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+details.news-more[open] > ul > li { animation: nm-in .45s cubic-bezier(.2, .7, .3, 1) both; }
+details.news-more[open] > ul > li:nth-child(2) { animation-delay: .09s; }
+details.news-more[open] > ul > li:nth-child(3) { animation-delay: .18s; }
+
 details.news-more .nm-less { display: none; }
 details.news-more[open] .nm-more { display: none; }
 details.news-more[open] .nm-less { display: inline; }
@@ -572,13 +584,17 @@ details.news-more[open] .nm-less { display: inline; }
 .wrapper .publications ol.bibliography li {
   position: relative;
   min-height: 0;
-  margin: 0 0 2.4rem;
+  margin: 2.4rem 0;     /* neighbouring margins collapse into the larger one */
 }
+
+.wrapper .publications ol.bibliography h2.year + li { margin-top: 0; }
 
 /* the entry that was jumped to, from the research map or a shared link */
 .wrapper .publications ol.bibliography li:target .title { text-decoration: underline; text-underline-offset: 4px; }
 
-.wrapper .publications ol.bibliography li .pub-row { align-items: flex-start; gap: 28px; }
+/* full entry: the teaser and the text are centred on each other */
+.wrapper .publications ol.bibliography li .pub-row { align-items: center; gap: 28px; }
+.wrapper .publications ol.bibliography li.is-collapsed .pub-row { align-items: flex-start; }
 
 .wrapper .publications ol.bibliography li .pub-row .abbr {
   flex: 0 0 auto;
@@ -596,18 +612,18 @@ details.news-more[open] .nm-less { display: inline; }
   width: 280px;
   min-width: 200px;
   max-width: 280px;
-  margin: 4px 0 0;
-  border-radius: 4px;
+  margin: 0;
+  border-radius: 12px;
   box-shadow: none;
 }
 
-/* the films open on white, so they need an edge */
-.wrapper .publications ol.bibliography li .teaser-film::after {
+/* a faint edge, so the rounded frame shows on white films and on dark ground */
+.wrapper .publications ol.bibliography li .teaser-anim::after {
   content: '';
   position: absolute;
   inset: 0;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border: 1px solid rgba(128, 128, 128, 0.24);
+  border-radius: inherit;
   pointer-events: none;
 }
 
@@ -724,20 +740,23 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
   .teaser-lightbox, .teaser-lightbox .tl-frame { transition: none; }
 }
 
-/* Venue: small text on the teaser's corner; the animations keep it clear */
+/* Venue: a small rounded tag, set in from the teaser's top-left corner */
 .wrapper .publications ol.bibliography li .abbr abbr {
-  top: 4px;
-  left: 0;
+  top: 10px;
+  left: 10px;
   z-index: 1;
   display: block;
-  padding: 5px 9px 5px 0;
-  border-radius: 0 0 4px 0;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: var(--card);
   box-shadow: none;
   color: var(--acc) !important;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  line-height: 1;
+  line-height: 20px;
   text-decoration: none;
 }
 
@@ -763,6 +782,10 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
 .wrapper .publications ol.bibliography li .teaser-anim video { transition: opacity .3s ease, transform .5s cubic-bezier(.3, .7, .2, 1); }
 .wrapper .publications ol.bibliography li:hover .teaser-anim img,
 .wrapper .publications ol.bibliography li:hover .teaser-anim video { transform: scale(1.03); }
+
+/* Abstract / BibTeX: publications.js animates the height */
+.wrapper .publications ol.bibliography li .hidden { transition: none; }
+.wrapper .publications ol.bibliography li .hidden.open { max-height: none; }
 
 .wrapper .publications ol.bibliography li .author { font-size: 0.92rem; line-height: 1.55; margin-bottom: 4px; }
 .wrapper .publications ol.bibliography li .author sup { font-size: 0.7em; line-height: 0; }
@@ -822,11 +845,11 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
 .wrapper .publications ol.bibliography li.is-collapsed:hover .pub-fold { color: var(--acc); }
 
 .wrapper .publications ol.bibliography li .pub-fold svg { width: 13px; height: 13px; transform: rotate(180deg); transition: transform .22s ease; }
-.wrapper .publications ol.bibliography li.is-collapsed .pub-fold svg { transform: none; }
+.wrapper .publications ol.bibliography li.is-collapsed .pub-fold svg,
+.wrapper .publications ol.bibliography li.is-closing .pub-fold svg { transform: none; }
 
-.wrapper .publications ol.bibliography li.is-collapsed { margin-bottom: 0.9rem; cursor: pointer; }
-.wrapper .publications ol.bibliography li:not(.is-collapsed) + br + li.is-collapsed { margin-top: 0; }
-.wrapper .publications ol.bibliography li.is-collapsed + li:not(.is-collapsed) { margin-top: 2.4rem; }
+.wrapper .publications ol.bibliography li.is-collapsed { margin-top: 0.9rem; margin-bottom: 0.9rem; cursor: pointer; }
+.wrapper .publications ol.bibliography h2.year + li.is-collapsed { margin-top: 0; }
 
 .wrapper .publications ol.bibliography li.is-collapsed .teaser,
 .wrapper .publications ol.bibliography li.is-collapsed .author,
@@ -839,8 +862,8 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
 
 /* the venue column is as wide as a teaser, so all titles share one left edge */
 .wrapper .publications ol.bibliography li.is-collapsed .pub-row .abbr { width: 280px; }
-.wrapper .publications ol.bibliography li.is-collapsed .abbr abbr { position: static; padding: 0; text-align: left; line-height: 1.4rem; }
-.wrapper .publications ol.bibliography li.is-collapsed .title { margin-bottom: 0; font-size: 0.95rem; font-weight: 500; }
+.wrapper .publications ol.bibliography li.is-collapsed .abbr abbr { position: static; display: inline-block; vertical-align: top; }
+.wrapper .publications ol.bibliography li.is-collapsed .title { margin-bottom: 0; }
 
 /* ---------- abstract / bibtex panels ---------- */
 
@@ -1271,12 +1294,28 @@ html.theme-dark .publications ol.bibliography li .copy-bib { color: var(--ink); 
   color: var(--ink-faint);
   cursor: pointer;
   opacity: 0;
+  transform: translateY(14px);
   pointer-events: none;
-  transition: opacity .2s ease, color .15s ease;
+  transition: opacity .3s ease, transform .3s ease, color .15s ease, border-color .15s ease;
 }
 
-.back-to-top.show { opacity: 1; pointer-events: auto; }
-.back-to-top:hover { color: var(--acc); border-color: var(--acc); }
+.back-to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.back-to-top:hover { color: var(--acc); border-color: var(--acc); transform: translateY(-3px); }
+
+/* reading progress along the top edge (progress.js) */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 70;
+  background: var(--acc);
+  transform: scaleX(0.001);   /* not 0, see progress.js */
+  visibility: hidden;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
 
 /* ---------- entrance (reveal.js): one soft fade as things come into view ---------- */
 
@@ -1286,7 +1325,7 @@ html.theme-dark .publications ol.bibliography li .copy-bib { color: var(--ink); 
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wave { animation: none; }
+  .wave, details.news-more[open] > ul > li { animation: none; }
   section ul > li::before, .entry.has-dot::before,
   .wrapper .publications ol.bibliography li .teaser-anim img,
   .wrapper .publications ol.bibliography li .teaser-anim video { transition: none; }
@@ -1380,7 +1419,7 @@ html.theme-dark::-webkit-scrollbar-thumb, html.theme-dark ::-webkit-scrollbar-th
   .wrapper .publications ol.bibliography li .pub-row .col-sm-9 { padding-right: 0 !important; }
   .wrapper .publications ol.bibliography li .teaser { width: 100%; max-width: none; }
   /* the chevron sits on the title's row in a collapsed entry only */
-  .wrapper .publications ol.bibliography li:not(.is-collapsed) .pub-fold { background: var(--card); top: 4px; right: 0; }
+  .wrapper .publications ol.bibliography li:not(.is-collapsed) .pub-fold { top: 10px; right: 10px; border-radius: 6px; background: var(--card); }
   .wrapper .publications ol.bibliography li.is-collapsed .pub-row { gap: 0; }
   .wrapper .publications ol.bibliography li.is-collapsed .pub-row .abbr { width: 100%; }
   .wrapper .publications ol.bibliography li.is-collapsed .pub-row .col-sm-9 { padding-right: 34px !important; }
@@ -1402,7 +1441,7 @@ html.theme-dark::-webkit-scrollbar-thumb, html.theme-dark ::-webkit-scrollbar-th
   }
 
   .rv { opacity: 1 !important; transform: none !important; }
-  .topbar, .fx-field, .fx-trail, .back-to-top, .year-jump, .teaser-lightbox,
+  .topbar, .fx-field, .fx-trail, .back-to-top, .scroll-progress, .year-jump, .teaser-lightbox,
   .vg-canvas, .vg-hint, .vg-top, .vg-pin { display: none !important; }
 
   header { margin-top: 1.2em; }

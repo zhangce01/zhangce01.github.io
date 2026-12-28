@@ -3,15 +3,140 @@
 (function () {
   var cards = document.querySelectorAll('.publications ol.bibliography > li');
 
-  function setFold(li, collapsed) {
-    li.classList.toggle('is-collapsed', collapsed);
-    var b = li.querySelector('.pub-fold');
-    if (b) {
-      b.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-      b.setAttribute('aria-label', collapsed ? 'Show details' : 'Hide details');
-    }
+  var mq = window.matchMedia;
+  var canMove = 'animate' in document.documentElement &&
+    !(mq && mq('(prefers-reduced-motion: reduce)').matches);
+  var EASE = 'cubic-bezier(.3, .7, .2, 1)';
+  var DETAILS = '.author, .periodical, .place, .notes, .links, .hidden.open';
+
+  function all(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+
+  function announce(li) {
     // tells teasers.js to stop or start this card's animation
     try { document.dispatchEvent(new CustomEvent('pubfold', { detail: li })); } catch (e) {}
+  }
+
+  function label(li, collapsed) {
+    var b = li.querySelector('.pub-fold');
+    if (!b) return;
+    b.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    b.setAttribute('aria-label', collapsed ? 'Show details' : 'Hide details');
+  }
+
+  // An open abstract / BibTeX panel makes the text column much taller than the
+  // teaser. The two columns are centred on each other, so hold them where they
+  // are while a panel is open; otherwise the teaser would slide down the page.
+  function columns(li) { return [li.querySelector('.pub-row .abbr'), li.querySelector('.pub-row .col-sm-9')]; }
+
+  function hold(li) {
+    var row = li.querySelector('.pub-row');
+    if (li._held || getComputedStyle(row).flexDirection === 'column') return;
+    var top = row.getBoundingClientRect().top;
+    var cols = columns(li);
+    var off = cols.map(function (n) { return n.getBoundingClientRect().top - top; });
+    row.style.alignItems = 'flex-start';
+    cols.forEach(function (n, i) { n.style.marginTop = off[i] + 'px'; });
+    li._held = off;
+  }
+
+  function release(li) {
+    li.querySelector('.pub-row').style.alignItems = '';
+    columns(li).forEach(function (n) { n.style.marginTop = ''; });
+    li._held = null;
+  }
+
+  // where things are, relative to the top of the entry
+  function measure(li) {
+    var r = li.getBoundingClientRect(), cs = getComputedStyle(li);
+    var at = function (sel) {
+      var n = li.querySelector(sel);
+      if (!n) return null;
+      var q = n.getBoundingClientRect();
+      return { x: q.left - r.left, y: q.top - r.top };
+    };
+    return { h: r.height, mt: cs.marginTop, mb: cs.marginBottom, title: at('.title'), venue: at('.abbr abbr') };
+  }
+
+  // Brief <-> full. The venue and the title travel between their two places,
+  // the entry grows or shrinks around them, and the teaser and the details fade
+  // in (or out) as the room for them opens (or closes).
+  function setFold(li, collapsed, instant) {
+    if (li._finish) li._finish();
+    if (li.classList.contains('is-collapsed') === collapsed) return;
+    label(li, collapsed);
+
+    function settle() {                              // the collapsed state, for good
+      all(li, '.hidden.open').forEach(function (n) { n.classList.remove('open'); });
+      release(li);
+      li.classList.add('is-collapsed');
+    }
+
+    if (instant || !canMove) {
+      if (collapsed) settle(); else li.classList.remove('is-collapsed');
+      announce(li);
+      return;
+    }
+
+    var from = measure(li), to;
+    if (collapsed) {
+      // look at the collapsed layout, then go back and animate towards it
+      var held = li._held;
+      release(li);
+      li.classList.add('is-collapsed');
+      to = measure(li);
+      li.classList.remove('is-collapsed');
+      if (held) {
+        li.querySelector('.pub-row').style.alignItems = 'flex-start';
+        columns(li).forEach(function (n, i) { n.style.marginTop = held[i] + 'px'; });
+        li._held = held;
+      }
+      li.classList.add('is-closing');
+    } else {
+      li.classList.remove('is-collapsed');
+      to = measure(li);
+      announce(li);
+    }
+
+    var T = 480, runs = [];
+    function run(n, frames, opts) {
+      if (!n) return;
+      opts.fill = 'both';
+      opts.easing = opts.easing || EASE;
+      runs.push(n.animate(frames, opts));
+    }
+
+    li.style.clipPath = 'inset(0 -12px)';            // the chevron hangs over the edge a little
+    run(li, [{ height: from.h + 'px', marginTop: from.mt, marginBottom: from.mb },
+             { height: to.h + 'px', marginTop: to.mt, marginBottom: to.mb }], { duration: T });
+
+    [['.title', 'title'], ['.abbr abbr', 'venue']].forEach(function (p) {
+      var f = from[p[1]], t = to[p[1]];
+      if (!f || !t) return;
+      var dx = t.x - f.x, dy = t.y - f.y;
+      run(li.querySelector(p[0]), collapsed
+        ? [{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)' }]
+        : [{ transform: 'translate(' + -dx + 'px,' + -dy + 'px)' }, { transform: 'none' }], { duration: T });
+    });
+
+    var hid = { opacity: 0, transform: 'scale(.94)' }, seen = { opacity: 1, transform: 'none' };
+    run(li.querySelector('.teaser'), collapsed ? [seen, hid] : [hid, seen],
+      { duration: collapsed ? 260 : 420, delay: collapsed ? 0 : 60 });
+    all(li, DETAILS).forEach(function (n, i) {
+      var low = { opacity: 0, transform: 'translateY(8px)' };
+      run(n, collapsed ? [seen, low] : [low, seen],
+        { duration: collapsed ? 180 : 340, delay: collapsed ? 0 : 110 + i * 45 });
+    });
+
+    li._finish = function () {
+      li._finish = null;
+      clearTimeout(li._timer);
+      if (collapsed) settle();
+      li.classList.remove('is-closing');
+      li.style.clipPath = '';
+      runs.forEach(function (r) { r.cancel(); });
+      if (collapsed) announce(li);
+    };
+    li._timer = setTimeout(li._finish, collapsed ? T : 700);
   }
 
   for (var c = 0; c < cards.length; c++) {
@@ -20,7 +145,7 @@
       if (!btn) return;
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
-        setFold(li, !li.classList.contains('is-collapsed'));
+        setFold(li, !(li.classList.contains('is-collapsed') || li.classList.contains('is-closing')));
       });
       // a collapsed card opens on a click anywhere on it
       li.addEventListener('click', function (e) {
@@ -33,19 +158,67 @@
   }
 
   // jumping to a collapsed card (a Research Interests pill, a shared link) opens it
-  function openTarget() {
+  function openTarget(instant) {
     var id = decodeURIComponent((location.hash || '').slice(1));
     var li = id && document.getElementById(id);
-    if (li && li.classList && li.classList.contains('is-collapsed')) setFold(li, false);
+    if (li && li.classList && li.classList.contains('is-collapsed')) setFold(li, false, instant);
   }
-  window.addEventListener('hashchange', openTarget);
-  openTarget();
+  window.addEventListener('hashchange', function () { openTarget(false); });
+  openTarget(true);
+
+  // Abstract and BibTeX panels slide open and shut
+  function slide(el, open, done) {
+    if (el._slide) el._slide.cancel();
+    if (open) el.classList.add('open');
+    if (!canMove) { if (!open) el.classList.remove('open'); done(); return; }
+    var full = { height: el.offsetHeight + 'px', opacity: 1 }, shut = { height: '0px', opacity: 0 };
+    var a = el._slide = el.animate(open ? [shut, full] : [full, shut], { duration: 340, easing: EASE });
+    a.onfinish = function () {
+      el._slide = null;
+      if (!open) el.classList.remove('open');
+      done();
+    };
+  }
 
   var toggles = document.querySelectorAll('.toggle-pub');
   for (var i = 0; i < toggles.length; i++) {
     toggles[i].addEventListener('click', function () {
       var el = document.getElementById(this.getAttribute('data-target'));
-      if (el) el.classList.toggle('open');
+      if (!el) return;
+      var li = el.closest('li');
+      var open = el._goal = !(el._goal === undefined ? el.classList.contains('open') : el._goal);
+      if (open) hold(li);
+      slide(el, open, function () {
+        el._goal = undefined;
+        if (!li.querySelector('.hidden.open')) release(li);
+      });
+    });
+  }
+
+  window.addEventListener('resize', function () {
+    for (var k = 0; k < cards.length; k++) if (cards[k]._held) {
+      release(cards[k]);
+      if (cards[k].querySelector('.hidden.open')) hold(cards[k]);
+    }
+  });
+
+  // News "Show more" opens and closes the same way
+  var more = document.querySelector('details.news-more');
+  if (more && canMove) {
+    var list = more.querySelector('ul'), busy = null;
+    more.querySelector('summary').addEventListener('click', function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var open = !more.open;
+      if (open) more.open = true;
+      var full = { height: list.offsetHeight + 'px', opacity: 1 }, shut = { height: '0px', opacity: 0 };
+      list.style.overflow = 'hidden';
+      busy = list.animate(open ? [shut, full] : [full, shut], { duration: 380, easing: EASE });
+      busy.onfinish = function () {
+        busy = null;
+        list.style.overflow = '';
+        if (!open) more.open = false;
+      };
     });
   }
 
