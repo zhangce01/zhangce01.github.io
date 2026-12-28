@@ -17,6 +17,8 @@
   --ink-faint: #6f7580;
   --line: #e4e5e8;
   --rule: #b9bdc4;
+  --glass: rgba(255, 255, 255, 0.68);
+  --glass-line: rgba(22, 24, 29, 0.10);
   --card: #ffffff;
   --acc: #9a5b3c;
   --acc-2: #7c4527;
@@ -33,6 +35,8 @@
     --ink-faint: #918e89;
     --line: #2c2a28;
     --rule: #5d5a56;
+    --glass: rgba(20, 19, 17, 0.66);
+    --glass-line: rgba(255, 255, 255, 0.12);
     --card: #141311;
     --acc: #c89472;
     --acc-2: #d8a888;
@@ -45,6 +49,8 @@ html.theme-dark { --ink: #ededed;
     --ink-faint: #918e89;
     --line: #2c2a28;
     --rule: #5d5a56;
+    --glass: rgba(20, 19, 17, 0.66);
+    --glass-line: rgba(255, 255, 255, 0.12);
     --card: #141311;
     --acc: #c89472;
     --acc-2: #d8a888;
@@ -153,7 +159,11 @@ html.fx-cursor:not(.fx-native) * { cursor: none !important; }
   left: 0;
   right: 0;
   z-index: 50;
-  background: var(--card);
+  /* frosted glass: the page shows through, blurred, as it scrolls under */
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  border-bottom: 1px solid var(--glass-line);
 }
 
 .topbar-inner {

@@ -34,11 +34,11 @@ Hi there! I'm **Ce Zhang** <span class="wave" aria-hidden="true">👋</span> I a
     <div>
       <div class="entry-title">B.Eng. in Communication Engineering</div>
       <div class="entry-meta">
-        <span><a href="https://www.sustech.edu.cn/en/" target="_blank" rel="noopener">SUSTech</a></span>
+        <span><a href="https://www.sustech.edu.cn/en/" target="_blank" rel="noopener">Southern University of Science and Technology</a></span>
         <span>Advisor: <a href="https://www.sustech.edu.cn/en/faculties/zhihaihe.html" target="_blank" rel="noopener">Prof. Zhihai He</a></span>
       </div>
     </div>
-    <img class="entry-logo" src="./assets/img/logo_sustech.png" alt="SUSTech">
+    <img class="entry-logo" src="./assets/img/logo_sustech.png" alt="Southern University of Science and Technology">
   </div>
 </div>
 
