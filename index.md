@@ -6,52 +6,45 @@ layout: homepage
 
 Hi there! I'm **Ce Zhang** <span class="wave" aria-hidden="true">👋</span> I am currently a fourth-year PhD candidate in the Robotics Institute at Carnegie Mellon University (CMU), with an expected graduation of 2028.
 
-<div class="edu-cards">
-  <div class="edu-card">
-    <div class="edu-head">
-      <span class="edu-logo"><img src="./assets/img/logo_cmu.svg" alt="Carnegie Mellon University"></span>
-      <div class="edu-head-text">
-        <div class="edu-degree">Ph.D. in Robotics</div>
-        <a class="edu-school" href="https://www.cmu.edu/" target="_blank" rel="noopener">Carnegie Mellon University</a>
+<div class="entries">
+  <div class="entry">
+    <div class="entry-when">2025 – 2028 (expected)</div>
+    <div>
+      <div class="entry-title">Ph.D. in Robotics</div>
+      <div class="entry-meta">
+        <span><a href="https://www.cmu.edu/" target="_blank" rel="noopener">Carnegie Mellon University</a></span>
+        <span>Advisor: <a href="https://www.cs.cmu.edu/~sycara/" target="_blank" rel="noopener">Prof. Katia Sycara</a></span>
       </div>
     </div>
-    <div class="edu-note">
-      <div class="edu-line">🗓️ 2025 – 2028 (expected)</div>
-      <div class="edu-line">🤝 Advisor: <a href="https://www.cs.cmu.edu/~sycara/" target="_blank" rel="noopener">Prof. Katia Sycara</a></div>
-    </div>
+    <img class="entry-logo" src="./assets/img/logo_cmu.svg" alt="Carnegie Mellon University">
   </div>
-  <div class="edu-card">
-    <div class="edu-head">
-      <span class="edu-logo"><img src="./assets/img/logo_cmu.svg" alt="Carnegie Mellon University"></span>
-      <div class="edu-head-text">
-        <div class="edu-degree">M.Sc. in Machine Learning</div>
-        <a class="edu-school" href="https://www.cmu.edu/" target="_blank" rel="noopener">Carnegie Mellon University</a>
+  <div class="entry">
+    <div class="entry-when">2023 – 2024</div>
+    <div>
+      <div class="entry-title">M.Sc. in Machine Learning</div>
+      <div class="entry-meta">
+        <span><a href="https://www.cmu.edu/" target="_blank" rel="noopener">Carnegie Mellon University</a></span>
+        <span>Advisor: <a href="https://www.cs.cmu.edu/~sycara/" target="_blank" rel="noopener">Prof. Katia Sycara</a></span>
       </div>
     </div>
-    <div class="edu-note">
-      <div class="edu-line">🗓️ 2023 – 2024</div>
-      <div class="edu-line">🤝 Advisor: <a href="https://www.cs.cmu.edu/~sycara/" target="_blank" rel="noopener">Prof. Katia Sycara</a></div>
-    </div>
+    <img class="entry-logo" src="./assets/img/logo_cmu.svg" alt="Carnegie Mellon University">
   </div>
-  <div class="edu-card">
-    <div class="edu-head">
-      <span class="edu-logo"><img src="./assets/img/logo_sustech.png" alt="SUSTech"></span>
-      <div class="edu-head-text">
-        <div class="edu-degree">B.Eng. in Communication Engineering</div>
-        <a class="edu-school" href="https://www.sustech.edu.cn/en/" target="_blank" rel="noopener">SUSTech</a>
+  <div class="entry">
+    <div class="entry-when">2019 – 2023</div>
+    <div>
+      <div class="entry-title">B.Eng. in Communication Engineering</div>
+      <div class="entry-meta">
+        <span><a href="https://www.sustech.edu.cn/en/" target="_blank" rel="noopener">SUSTech</a></span>
+        <span>Advisor: <a href="https://www.sustech.edu.cn/en/faculties/zhihaihe.html" target="_blank" rel="noopener">Prof. Zhihai He</a></span>
       </div>
     </div>
-    <div class="edu-note">
-      <div class="edu-line">🗓️ 2019 – 2023</div>
-      <div class="edu-line">🤝 Advisor: <a href="https://www.sustech.edu.cn/en/faculties/zhihaihe.html" target="_blank" rel="noopener">Prof. Zhihai He</a></div>
-    </div>
+    <img class="entry-logo" src="./assets/img/logo_sustech.png" alt="SUSTech">
   </div>
 </div>
 
 <p class="about-contact">Feel free to <a class="contact-link" href="mailto:cezhang@cs.cmu.edu">reach out</a> if you're interested in my work or would like to discuss potential collaborations!</p>
 
 <div class="intern-box">
-  <span class="intern-dot" aria-hidden="true"></span>
   <div class="intern-text">
     <div class="intern-title">Looking for a Summer 2027 Research Internship</div>
     <p>I'm seeking a research internship for Summer 2027. If you're interested, I'd love to hear from you: feel free to <a class="contact-link" href="mailto:cezhang@cs.cmu.edu">email me</a> or take a look at my <a class="contact-link" href="./{{ site.cv_link }}" target="_blank" rel="noopener">CV</a>.</p>
@@ -104,6 +97,7 @@ My research interests lie in general multi-modal large language models and agent
 - <span class="news-date">Jun 2026</span> Our paper "LENS: Adaptive Spatio-Temporal Zooming for Keyframe Sampling in Long-Form Videos" is accepted to ECCV 2026.
 - <span class="news-date">Feb 2026</span> Our paper "Evolving Contextual Safety in Multi-Modal Large Language Models via Inference-Time Self-Reflective Memory" is accepted to CVPR 2026.
 - <span class="news-date">Jan 2026</span> Our paper "pySpatial: Generating 3D Visual Programs for Zero-Shot Spatial Reasoning" is accepted to ICLR 2026.
+{: .news}
 
 <details class="news-more" markdown="0">
 <summary>
@@ -122,36 +116,30 @@ My research interests lie in general multi-modal large language models and agent
 
 ## Experiences
 
-<div class="exp-timeline">
-  <div class="exp-item">
-    <span class="exp-dot"></span>
-    <div class="exp-card">
-      <div class="exp-info">
-        <div class="exp-role">Research Scientist Intern</div>
-        <div class="exp-org">TikTok</div>
-        <div class="exp-chips">
-          <span class="chip">📍 San Jose, CA, USA</span>
-          <span class="chip">🗓️ May – Aug 2026</span>
-          <span class="chip">🤝 Mentor: Ming Zhou</span>
-        </div>
+<div class="entries">
+  <div class="entry">
+    <div class="entry-when">May – Aug 2026</div>
+    <div>
+      <div class="entry-title">Research Scientist Intern</div>
+      <div class="entry-meta">
+        <span>TikTok</span>
+        <span>San Jose, CA, USA</span>
+        <span>Mentor: Ming Zhou</span>
       </div>
-      <span class="exp-logo-chip"><img src="./assets/img/logo_tiktok.svg" alt="TikTok"></span>
     </div>
+    <img class="entry-logo is-wide" src="./assets/img/logo_tiktok.svg" alt="TikTok">
   </div>
-  <div class="exp-item">
-    <span class="exp-dot"></span>
-    <div class="exp-card">
-      <div class="exp-info">
-        <div class="exp-role">Research Intern</div>
-        <div class="exp-org">Tencent AI Lab</div>
-        <div class="exp-chips">
-          <span class="chip">📍 Shenzhen, China</span>
-          <span class="chip">🗓️ Feb – Jul 2025</span>
-          <span class="chip">🤝 Mentor: <a href="https://mayer123.github.io/" target="_blank" rel="noopener">Dr. Kaixin Ma</a></span>
-        </div>
+  <div class="entry">
+    <div class="entry-when">Feb – Jul 2025</div>
+    <div>
+      <div class="entry-title">Research Intern</div>
+      <div class="entry-meta">
+        <span>Tencent AI Lab</span>
+        <span>Shenzhen, China</span>
+        <span>Mentor: <a href="https://mayer123.github.io/" target="_blank" rel="noopener">Dr. Kaixin Ma</a></span>
       </div>
-      <span class="exp-logo-chip"><img src="./assets/img/logo_tencent_ailab.webp" alt="Tencent AI Lab"></span>
     </div>
+    <img class="entry-logo is-wide" src="./assets/img/logo_tencent_ailab.webp" alt="Tencent AI Lab">
   </div>
 </div>
 

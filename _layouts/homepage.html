@@ -62,7 +62,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css" integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css" integrity="sha256-+N4/V/SbAFiW1MPBCXnfnP9QSN3+Keu+NlB+0ev/YKQ=" crossorigin="anonymous">
@@ -73,8 +73,8 @@
       <link rel="stylesheet" href="./assets/css/font.css">
     {% endif %}
     {% if site.auto_dark_mode %}
-      <link rel="stylesheet" href="./assets/css/style.css?v=60">
-      <link rel="stylesheet" href="./assets/css/publications.css?v=48">
+      <link rel="stylesheet" href="./assets/css/style.css?v=61">
+      <link rel="stylesheet" href="./assets/css/publications.css?v=49">
     {% else %}
       <link rel="stylesheet" href="./assets/css/style-no-dark-mode.css">
       <link rel="stylesheet" href="./assets/css/publications-no-dark-mode.css">
@@ -88,7 +88,6 @@
         line-height: 1.2;
         min-height: 1.2em;
         width: 100%;
-        text-align: center;
         white-space: nowrap;
       }
       /* the .cn span only carries the target text for the scramble script */
@@ -99,20 +98,11 @@
   </head>
 
   <body id="top">
-    <!-- Decorative gradient blobs (fixed, behind all content) -->
-    <div class="bg-blobs" aria-hidden="true">
-      <div class="blob b1"></div>
-      <div class="blob b2"></div>
-      <div class="blob b3"></div>
-      <div class="blob b4"></div>
-    </div>
-
-    <!-- Glassy fixed top bar with section tabs -->
+    <!-- Fixed top bar with section tabs -->
     <div class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="#top">{{ site.title }}</a>
         <nav class="site-nav">
-          <span class="nav-pill" aria-hidden="true"></span>
           <a href="#about-me">About</a>
           <a href="#news">News</a>
           <a href="#publications">Publications</a>
@@ -127,55 +117,28 @@
     <div class="wrapper">
       <header>
         {% if site.avatar %}
-          <a class="image avatar"><img src="{{ site.avatar }}" alt="Portrait of {{ site.title }}" width="600" height="600" fetchpriority="high" /></a>
+        <div class="image avatar"><img src="{{ site.avatar }}" alt="Portrait of {{ site.title }}" width="600" height="600" fetchpriority="high" /></div>
         {% endif %}
-
-        {% if site.title_cn %}
-        <h1 class="name has-cn">
-          <span class="en">{{ site.title }}</span>
-          <span class="cn">{{ site.title_cn }}</span>
-        </h1>
-        {% else %}
-        <h1 class="name no-cn">
-          <span class="en">{{ site.title }}</span>
-        </h1>
-        {% endif %}
-
-        {% if site.position %}
-          <position style="font-size:1.10rem;">{{ site.position }}</position><br>
-        {% endif %}
-        {% if site.affiliation %}
-          <a href="{{ site.affiliation_link }}" rel="noopener"><autocolor>{{ site.affiliation }}</autocolor></a><br>
-        {% endif %}
-        {% if site.email %}<email>{{ site.email }}</email>{% endif %}
-
-        <br><br>
-        <div class="social-icons">
-          {% if site.google_scholar %}
-            <a style="margin: 0 5px 0 0" href="{{ site.google_scholar }}">
-              <i class="ai ai-google-scholar" style="font-size:1.2rem"></i>
-            </a>
-          {% endif %}
-          {% if site.cv_link %}
-            <a style="margin: 0 5px 0 0" href="{{ site.cv_link }}">
-              <i class="ai ai-cv" style="font-size:1.3rem;"></i>
-            </a>
-          {% endif %}
-          {% if site.github_link %}
-            <a style="margin: 0 5px 0 0" href="{{ site.github_link }}"><i class="fab fa-github"></i></a>
-          {% endif %}
-          {% if site.linkedin %}
-            <a style="margin: 0 5px 0 0" href="{{ site.linkedin }}"><i class="fab fa-linkedin"></i></a>
-          {% endif %}
-          {% if site.twitter %}
-            <a style="margin: 0 0 0 0" href="{{ site.twitter }}"><i class="fab fa-twitter"></i></a>
-          {% endif %}
+        <div class="who">
+          <h1 class="name{% if site.title_cn %} has-cn{% endif %}">
+            <span class="en">{{ site.title }}</span>
+            {% if site.title_cn %}<span class="cn">{{ site.title_cn }}</span>{% endif %}
+          </h1>
+          {% if site.position %}<p>{{ site.position }}</p>{% endif %}
+          {% if site.affiliation %}<p>{{ site.affiliation }}</p>{% endif %}
+          {% if site.email %}<p class="email">{{ site.email }}</p>{% endif %}
+          <div class="social-icons">
+            {% if site.google_scholar %}<a href="{{ site.google_scholar }}" aria-label="Google Scholar" title="Google Scholar"><i class="ai ai-google-scholar"></i></a>{% endif %}
+            {% if site.cv_link %}<a href="{{ site.cv_link }}" aria-label="CV" title="CV"><i class="ai ai-cv"></i></a>{% endif %}
+            {% if site.github_link %}<a href="{{ site.github_link }}" aria-label="GitHub" title="GitHub"><i class="fab fa-github"></i></a>{% endif %}
+            {% if site.linkedin %}<a href="{{ site.linkedin }}" aria-label="LinkedIn" title="LinkedIn"><i class="fab fa-linkedin"></i></a>{% endif %}
+            {% if site.twitter %}<a href="{{ site.twitter }}" aria-label="Twitter" title="Twitter"><i class="fab fa-twitter"></i></a>{% endif %}
+          </div>
         </div>
       </header>
   
       <section>
         {{ content }}
-        <br>
         <!-- Visitor count, the countries and regions most visitors come from, and the
              globe they are shown on (visitorglobe.js); its dome rises behind the footer's top line -->
         <div class="visitor-globe" id="visitor-globe">
@@ -216,11 +179,8 @@
     <script src="{{ "/assets/js/publications.js" | relative_url }}?v=4"></script>
     <script src="{{ "/assets/js/teasers.js" | relative_url }}?v=3"></script>
     <script src="{{ "/assets/js/teaserzoom.js" | relative_url }}?v=3"></script>
-    <script src="{{ "/assets/js/reveal.js" | relative_url }}?v=5"></script>
     <script src="{{ "/assets/js/researchmap.js" | relative_url }}?v=2"></script>
     <script src="{{ "/assets/js/theme.js" | relative_url }}?v=2"></script>
-    <script src="{{ "/assets/js/cursortrail.js" | relative_url }}?v=2"></script>
-    <script src="{{ "/assets/js/progress.js" | relative_url }}?v=2"></script>
     <script src="{{ "/assets/js/konami.js" | relative_url }}"></script>
     <script src="{{ "/assets/js/backtotop.js" | relative_url }}?v=2"></script>
     <script src="{{ "/assets/js/namescramble.js" | relative_url }}?v=2"></script>

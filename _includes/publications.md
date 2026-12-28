@@ -1,4 +1,4 @@
-<h2 id="publications" style="margin: 2px 0 0;">Publications</h2>
+<h2 id="publications">Publications</h2>
 
 {% assign pubs_by_year = site.data.publications.main | group_by: "year" %}
 <div class="year-jump">
