@@ -4,10 +4,11 @@
 @import "minimal-light";
 
 /* ==========================================================================
-   Minimal: one typeface, ink on plain ground, no cards, shadows or pills.
-   Colour is kept for the two data graphics, the research map and the visitor
-   globe. Dates sit in one left column (--when) shared by About, News and
-   Experiences, so every entry's text starts on the same line.
+   Minimal, with some life in it: one typeface on plain ground, no cards,
+   shadows or pills. What the text itself carries is colour (clay for links,
+   dates and venues, teal for the internship line), diamond bullets, and small
+   motions that answer the pointer. Dates sit in one left column (--when)
+   shared by About, News and Experiences, so the text lines up.
    ========================================================================== */
 
 :root {
@@ -23,7 +24,7 @@
   --hue-indigo: #4d5aa6;
   --glass-border: #e4e5e8;
   --shadow: none;
-  --when: 124px;
+  --when: 146px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -83,29 +84,66 @@ section h2 {
   font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  margin: 3.2rem 0 1rem;
+  margin: 3.2rem 0 1.1rem;
+  padding-bottom: 9px;
+  position: relative;
 }
+
+/* a short clay line that draws itself when the heading comes into view */
+section h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 2px;
+  background: var(--acc);
+  transform-origin: 0 50%;
+  transition: transform .7s cubic-bezier(.3, .7, .2, 1) .15s;
+}
+
+section h2.rv:not(.rv-in)::after { transform: scaleX(0); }
+.wrapper .publications h2.year::after { display: none; }
 
 section > h2:first-child { margin-top: 0; }
 
-/* links: ink with a thin grey underline that darkens on hover */
-a { color: var(--ink); transition: color .15s ease, text-decoration-color .15s ease; }
-a:hover { color: var(--ink); }
+/* links: clay, and an underline runs in from the left on hover */
+a { color: var(--acc); transition: color .15s ease; }
+a:hover { color: var(--acc-2); }
 
 section p a,
 section li a:not(.btn),
 .entry a {
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: color .15s ease, background-size .3s ease;
 }
 
 section p a:hover,
 section li a:not(.btn):hover,
-.entry a:hover { text-decoration-color: currentColor; }
+.entry a:hover { background-size: 100% 1px; }
 
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 2px; }
+
+/* ---------- cursor trail (cursortrail.js) ----------
+   .fx-trail draws the line and the pointer dot; .fx-field lets a few warm dots
+   surface around the line. A resting page shows neither. */
+
+.fx-field,
+.fx-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fx-field { z-index: -1; }
+.fx-trail { z-index: 2000; }
+
+html.fx-cursor:not(.fx-native),
+html.fx-cursor:not(.fx-native) * { cursor: none !important; }
 
 /* ---------- top bar ---------- */
 
@@ -173,8 +211,19 @@ section li a:not(.btn):hover,
   white-space: nowrap;
 }
 
-.site-nav a:hover,
-.site-nav a.active { color: var(--ink); }
+.site-nav a:hover { color: var(--ink); }
+.site-nav a.active { color: var(--acc); }
+
+/* the line under the current tab; scrollspy.js slides it */
+.site-nav .nav-pill {
+  position: absolute;
+  bottom: 2px;
+  height: 2px;
+  background: var(--acc);
+  opacity: 0;
+  transition: left .35s cubic-bezier(.3, .7, .3, 1), width .35s cubic-bezier(.3, .7, .3, 1), opacity .25s ease;
+  pointer-events: none;
+}
 
 .theme-toggle {
   flex: 0 0 auto;
@@ -193,7 +242,8 @@ section li a:not(.btn):hover,
 }
 
 .theme-toggle:hover { color: var(--ink); }
-.theme-toggle svg { display: block; }
+.theme-toggle svg { display: block; transition: transform .3s ease; }
+.theme-toggle:hover svg { transform: rotate(20deg); }
 
 /* ---------- sidebar ---------- */
 
@@ -233,15 +283,16 @@ header .who .email { color: var(--ink-faint); }
   margin: 0;
   padding: 4px 0;
   border-radius: 2px;
-  color: var(--ink-faint) !important;
+  color: var(--acc) !important;
   font-size: 1.1rem;
   line-height: 1;
+  transition: transform .2s ease, color .2s ease;
 }
 
 .wrapper .social-icons a:hover {
   background: none;
-  color: var(--ink) !important;
-  transform: none;
+  color: var(--acc-2) !important;
+  transform: translateY(-2px);
 }
 
 /* ---------- content column ---------- */
@@ -261,17 +312,72 @@ footer { display: none; }
 section { padding-top: 104px; color: var(--ink-soft); }
 
 .wrapper section ul { list-style: none; margin: 0 0 1rem; padding: 0; }
-section ul > li { margin-bottom: 0.6rem; }
+section ul > li { position: relative; margin-bottom: 0.6rem; padding-left: 22px; }
 
-.wave { display: inline-block; }
+/* clay diamonds; they turn when their line is hovered */
+section ul > li::before,
+.entry.has-dot::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: calc(0.8em - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: var(--acc);
+  transform: rotate(45deg);
+  transition: transform .45s cubic-bezier(.3, .7, .2, 1);
+}
 
-.intern-box { margin-top: 1.4rem; }
-.intern-title { color: var(--ink); font-weight: 600; }
+section ul > li:hover::before,
+.entry.has-dot:hover::before { transform: rotate(225deg) scale(1.25); }
+
+.wave {
+  display: inline-block;
+  transform-origin: 72% 72%;
+  animation: wave-hand 1.8s ease .6s 1;
+}
+
+.wave:hover { animation: wave-hand 1.8s ease infinite; }
+
+@keyframes wave-hand {
+  0%   { transform: rotate(0); }
+  10%  { transform: rotate(16deg); }
+  20%  { transform: rotate(-9deg); }
+  30%  { transform: rotate(16deg); }
+  40%  { transform: rotate(-6deg); }
+  50%  { transform: rotate(12deg); }
+  60%  { transform: rotate(0); }
+  100% { transform: rotate(0); }
+}
+
+/* the open call: a pulsing teal dot in the bullets' place */
+.intern-box { display: flex; align-items: flex-start; gap: 13px; margin-top: 1.4rem; }
+.intern-dot {
+  position: relative;
+  flex: none;
+  margin-left: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: 0.5em;
+  border-radius: 50%;
+  color: var(--hue-teal);
+  background: currentColor;
+  animation: intern-pulse 2.2s ease-out infinite;
+}
+
+@keyframes intern-pulse {
+  0%   { box-shadow: 0 0 0 0 currentColor; }
+  70%  { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.intern-title { color: var(--hue-teal); font-weight: 600; }
 .intern-text p { margin: 2px 0 0; }
 
 /* ---------- dated entries: education, news, experiences ---------- */
 
 .entry {
+  position: relative;
   display: grid;
   grid-template-columns: var(--when) minmax(0, 1fr) auto;
   align-items: start;
@@ -284,6 +390,8 @@ section ul > li { margin-bottom: 0.6rem; }
 .news-date { color: var(--ink-faint); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 
 .entry-when { line-height: 1.6rem; }
+.has-dot .entry-when { padding-left: 22px; }
+.entry-org { color: var(--acc); font-weight: 500; }
 .entry-title { color: var(--ink); font-weight: 600; }
 .entry-meta { display: flex; flex-wrap: wrap; gap: 0 24px; }
 
@@ -296,9 +404,10 @@ section ul > li { margin-bottom: 0.6rem; }
 }
 html.theme-dark .entry-logo { box-sizing: content-box; padding: 4px; margin-top: 1px; border-radius: 4px; background: #fff; }
 
-.news > li,
-.news-more li { padding-left: var(--when); }
-.news-date { float: left; width: var(--when); margin-left: calc(-1 * var(--when)); }
+section .news > li,
+section .news-more li { padding-left: var(--when); }
+.news-date { float: left; width: calc(var(--when) - 22px); margin-left: calc(22px - var(--when)); }
+.news-date, .has-dot .entry-when { color: var(--acc); }
 
 details.news-more > summary {
   display: inline-flex;
@@ -314,8 +423,8 @@ details.news-more > summary {
 
 details.news-more > summary::-webkit-details-marker { display: none; }
 details.news-more > summary::before { content: none; }
-details.news-more > summary:hover { color: var(--ink); }
-details.news-more .nm-chevron { display: inline-flex; }
+details.news-more > summary:hover { color: var(--acc); }
+details.news-more .nm-chevron { display: inline-flex; transition: transform .3s ease; }
 details.news-more[open] .nm-chevron { transform: rotate(180deg); }
 details.news-more .nm-less { display: none; }
 details.news-more[open] .nm-more { display: none; }
@@ -444,7 +553,7 @@ details.news-more[open] .nm-less { display: inline; }
 .year-jump { display: flex; flex-wrap: wrap; gap: 18px; }
 
 .year-jump a { color: var(--ink-faint); font-size: 0.9rem; text-decoration: none; }
-.year-jump a:hover { color: var(--ink); }
+.year-jump a:hover { color: var(--acc); }
 
 .wrapper .publications h2.year {
   margin: 2.6rem 0 1.4rem;
@@ -625,7 +734,7 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
   border-radius: 0 0 4px 0;
   background: var(--card);
   box-shadow: none;
-  color: var(--ink) !important;
+  color: var(--acc) !important;
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1;
@@ -643,8 +752,17 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
   margin-bottom: 5px;
 }
 
-.wrapper .publications ol.bibliography li .title a { color: var(--ink); text-decoration: none; }
-.wrapper .publications ol.bibliography li .title a:hover { text-decoration: underline; }
+.wrapper .publications ol.bibliography li .title a { color: var(--ink); font-weight: inherit; }
+.wrapper .publications ol.bibliography li .title a,
+.wrapper .publications ol.bibliography li .title { transition: color .2s ease; }
+.wrapper .publications ol.bibliography li:hover .title,
+.wrapper .publications ol.bibliography li:hover .title a { color: var(--acc); background: none; }
+
+/* the figure leans in a little inside its frame */
+.wrapper .publications ol.bibliography li .teaser-anim img,
+.wrapper .publications ol.bibliography li .teaser-anim video { transition: opacity .3s ease, transform .5s cubic-bezier(.3, .7, .2, 1); }
+.wrapper .publications ol.bibliography li:hover .teaser-anim img,
+.wrapper .publications ol.bibliography li:hover .teaser-anim video { transform: scale(1.03); }
 
 .wrapper .publications ol.bibliography li .author { font-size: 0.92rem; line-height: 1.55; margin-bottom: 4px; }
 .wrapper .publications ol.bibliography li .author sup { font-size: 0.7em; line-height: 0; }
@@ -672,15 +790,14 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
   padding: 2px 0;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--acc);
   font-size: 0.85rem !important;
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  font-weight: 500;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: color .15s ease, background-size .3s ease;
 }
 
-.wrapper .publications ol.bibliography li .links a.btn:hover { text-decoration-color: currentColor; }
+.wrapper .publications ol.bibliography li .links a.btn:hover { color: var(--acc-2); background-size: 100% 1px; }
 .wrapper .publications ol.bibliography li .links a:not(.btn) { display: inline-flex; text-decoration: none; }
 
 /* Folding (publications.js): a collapsed entry is one row, venue and title */
@@ -702,9 +819,9 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
 }
 
 .wrapper .publications ol.bibliography li .pub-fold:hover,
-.wrapper .publications ol.bibliography li.is-collapsed:hover .pub-fold { color: var(--ink); }
+.wrapper .publications ol.bibliography li.is-collapsed:hover .pub-fold { color: var(--acc); }
 
-.wrapper .publications ol.bibliography li .pub-fold svg { width: 13px; height: 13px; transform: rotate(180deg); }
+.wrapper .publications ol.bibliography li .pub-fold svg { width: 13px; height: 13px; transform: rotate(180deg); transition: transform .22s ease; }
 .wrapper .publications ol.bibliography li.is-collapsed .pub-fold svg { transform: none; }
 
 .wrapper .publications ol.bibliography li.is-collapsed { margin-bottom: 0.9rem; cursor: pointer; }
@@ -1159,7 +1276,21 @@ html.theme-dark .publications ol.bibliography li .copy-bib { color: var(--ink); 
 }
 
 .back-to-top.show { opacity: 1; pointer-events: auto; }
-.back-to-top:hover { color: var(--ink); }
+.back-to-top:hover { color: var(--acc); border-color: var(--acc); }
+
+/* ---------- entrance (reveal.js): one soft fade as things come into view ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rv { opacity: 0; transform: translateY(8px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .3, 1); }
+  .rv.rv-in { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave { animation: none; }
+  section ul > li::before, .entry.has-dot::before,
+  .wrapper .publications ol.bibliography li .teaser-anim img,
+  .wrapper .publications ol.bibliography li .teaser-anim video { transition: none; }
+}
 
 /* ---------- neutral scrollbar ---------- */
 
@@ -1238,7 +1369,10 @@ html.theme-dark::-webkit-scrollbar-thumb, html.theme-dark ::-webkit-scrollbar-th
   /* dates move above their text */
   .entry { grid-template-columns: minmax(0, 1fr) auto; }
   .entry-when { grid-column: 1 / -1; }
+  section .news > li, section .news-more li, .entry.has-dot { padding-left: 22px; }
+  .has-dot .entry-when { padding-left: 0; }
   .news-date { float: none; display: block; width: auto; margin-left: 0; }
+  details.news-more > summary { margin-left: 22px; }
 
   .wrapper .publications ol.bibliography li .pub-row { display: flex; flex-direction: column; gap: 12px; }
   .wrapper .publications ol.bibliography li .pub-row .abbr,
@@ -1267,7 +1401,8 @@ html.theme-dark::-webkit-scrollbar-thumb, html.theme-dark ::-webkit-scrollbar-th
     --card: #ffffff;
   }
 
-  .topbar, .back-to-top, .year-jump, .teaser-lightbox,
+  .rv { opacity: 1 !important; transform: none !important; }
+  .topbar, .fx-field, .fx-trail, .back-to-top, .year-jump, .teaser-lightbox,
   .vg-canvas, .vg-hint, .vg-top, .vg-pin { display: none !important; }
 
   header { margin-top: 1.2em; }

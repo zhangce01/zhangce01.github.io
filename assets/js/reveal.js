@@ -1,21 +1,19 @@
-// Scroll-reveal: fade-and-rise elements as they enter the viewport.
+// Scroll-reveal: softly fade in elements as they enter the viewport.
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!('IntersectionObserver' in window)) return;
 
   var selectors = [
-    'header',
     'section > h2',
     'section > p',
     'section > ul > li',
-    '.edu-card',
     '.about-contact',
     '.intern-box',
     '.ri-map',
     '.year-jump',
     '.publications h2.year',
     '.publications ol.bibliography > li',
-    '.exp-item',
+    '.entry',
     'details.news-more'
   ];
 

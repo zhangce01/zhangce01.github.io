@@ -48,7 +48,7 @@
   // dot = resting grid dot, acc = lit dot / line / glow, core = the pointer dot
   // (centre, edge), rim = hairline that keeps the pointer visible on any content
   var LIGHT = {
-    dot: [17, 24, 39], dotA: 0.10, acc: [154, 91, 60], litA: 0.60,
+    dot: [154, 91, 60], dotA: 0, acc: [154, 91, 60], litA: 0.60,
     line: [154, 91, 60], lineA: 0.90, glowA: 0.9,
     core: [[232, 170, 134], [154, 91, 60]], rim: 'rgba(255,255,255,0.95)', haloA: 0.26
   };

@@ -45,6 +45,7 @@ Hi there! I'm **Ce Zhang** <span class="wave" aria-hidden="true">👋</span> I a
 <p class="about-contact">Feel free to <a class="contact-link" href="mailto:cezhang@cs.cmu.edu">reach out</a> if you're interested in my work or would like to discuss potential collaborations!</p>
 
 <div class="intern-box">
+  <span class="intern-dot" aria-hidden="true"></span>
   <div class="intern-text">
     <div class="intern-title">Looking for a Summer 2027 Research Internship</div>
     <p>I'm seeking a research internship for Summer 2027. If you're interested, I'd love to hear from you: feel free to <a class="contact-link" href="mailto:cezhang@cs.cmu.edu">email me</a> or take a look at my <a class="contact-link" href="./{{ site.cv_link }}" target="_blank" rel="noopener">CV</a>.</p>
@@ -117,24 +118,24 @@ My research interests lie in general multi-modal large language models and agent
 ## Experiences
 
 <div class="entries">
-  <div class="entry">
+  <div class="entry has-dot">
     <div class="entry-when">May – Aug 2026</div>
     <div>
       <div class="entry-title">Research Scientist Intern</div>
       <div class="entry-meta">
-        <span>TikTok</span>
+        <span class="entry-org">TikTok</span>
         <span>San Jose, CA, USA</span>
         <span>Mentor: Ming Zhou</span>
       </div>
     </div>
     <img class="entry-logo is-wide" src="./assets/img/logo_tiktok.svg" alt="TikTok">
   </div>
-  <div class="entry">
+  <div class="entry has-dot">
     <div class="entry-when">Feb – Jul 2025</div>
     <div>
       <div class="entry-title">Research Intern</div>
       <div class="entry-meta">
-        <span>Tencent AI Lab</span>
+        <span class="entry-org">Tencent AI Lab</span>
         <span>Shenzhen, China</span>
         <span>Mentor: <a href="https://mayer123.github.io/" target="_blank" rel="noopener">Dr. Kaixin Ma</a></span>
       </div>
