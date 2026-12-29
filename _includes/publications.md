@@ -1,10 +1,11 @@
-<h2 id="publications">Publications</h2>
-
 {% assign pubs_by_year = site.data.publications.main | group_by: "year" %}
+<div class="pub-head">
+<h2 id="publications">Publications</h2>
 <div class="year-jump">
 {% for group in pubs_by_year %}
   <a href="#year-{{ group.name }}">{{ group.name }}</a>
 {% endfor %}
+</div>
 </div>
 
 <div class="publications">
@@ -70,9 +71,7 @@
       <a href="{{ link.video }}" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:12px;">Video</a>
       {% endif %}
       {% if link.code %}
-      <a href="{{ link.code }}" target="_blank">
-      <img src="{{ link.badge }}" alt="GitHub Stars" style="height: 18px; vertical-align: middle; margin-top: -2px">
-      </a>
+      <a href="{{ link.code }}" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:12px;"{% if link.badge %} data-stars="{{ link.badge | split: '?' | first }}.json"{% endif %}>Code</a>
       {% endif %}
       {% if link.page %} 
       <a href="{{ link.page }}" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:12px;">Project Page</a>

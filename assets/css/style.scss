@@ -19,6 +19,9 @@
   --rule: #b9bdc4;
   --glass: rgba(255, 255, 255, 0.68);
   --glass-line: rgba(22, 24, 29, 0.10);
+  --teal-line: rgba(31, 111, 106, 0.28);
+  --teal-wash: rgba(31, 111, 106, 0.035);
+  --wash: rgba(154, 91, 60, 0.05);
   --card: #ffffff;
   --acc: #9a5b3c;
   --acc-2: #7c4527;
@@ -37,6 +40,9 @@
     --rule: #5d5a56;
     --glass: rgba(20, 19, 17, 0.66);
     --glass-line: rgba(255, 255, 255, 0.12);
+    --teal-line: rgba(111, 189, 179, 0.34);
+    --teal-wash: rgba(111, 189, 179, 0.05);
+    --wash: rgba(200, 148, 114, 0.07);
     --card: #141311;
     --acc: #c89472;
     --acc-2: #d8a888;
@@ -51,6 +57,9 @@ html.theme-dark { --ink: #ededed;
     --rule: #5d5a56;
     --glass: rgba(20, 19, 17, 0.66);
     --glass-line: rgba(255, 255, 255, 0.12);
+    --teal-line: rgba(111, 189, 179, 0.34);
+    --teal-wash: rgba(111, 189, 179, 0.05);
+    --wash: rgba(200, 148, 114, 0.07);
     --card: #141311;
     --acc: #c89472;
     --acc-2: #d8a888;
@@ -109,7 +118,7 @@ section h2::after {
 }
 
 section h2.rv:not(.rv-in)::after { transform: scaleX(0); }
-.wrapper .publications h2.year::after { display: none; }
+
 
 section > h2:first-child { margin-top: 0; }
 
@@ -361,8 +370,17 @@ section ul > li:hover::before,
   100% { transform: rotate(0); }
 }
 
-/* the open call: a pulsing teal dot in the bullets' place */
-.intern-box { display: flex; align-items: flex-start; gap: 13px; margin-top: 1.4rem; }
+/* the open call: a hairline box in the dot's own teal */
+.intern-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-top: 1.4rem;
+  padding: 14px 18px 15px;
+  border: 1px solid var(--teal-line);
+  border-radius: 12px;
+  background: var(--teal-wash);
+}
 .intern-dot {
   position: relative;
   flex: none;
@@ -569,6 +587,9 @@ details.news-more[open] .nm-less { display: inline; }
 
 /* ---------- publications ---------- */
 
+/* the heading and the year index share a line */
+.pub-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+
 .wrapper .publications { margin-top: 0; }
 .publications ol.bibliography > br { display: none; }
 
@@ -577,16 +598,27 @@ details.news-more[open] .nm-less { display: inline; }
 .year-jump a { color: var(--ink-faint); font-size: 0.9rem; text-decoration: none; }
 .year-jump a:hover { color: var(--acc); }
 
+/* a year, and a hairline running out from it */
 .wrapper .publications h2.year {
-  margin: 2.6rem 0 1.4rem;
-  padding: 0 0 8px;
-  border-top: 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-faint);
-  font-size: 0.95rem;
-  font-weight: 500;
-  letter-spacing: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 3rem 0 1.6rem;
+  padding: 0;
+  border: 0;
+  color: var(--acc);
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: left;
+}
+
+.wrapper .publications h2.year::after {
+  position: static;
+  flex: 1;
+  width: auto;
+  height: 1px;
+  background: var(--line);
 }
 
 .wrapper .publications ol.bibliography > h2.year:first-child { margin-top: 1.4rem; }
@@ -598,6 +630,28 @@ details.news-more[open] .nm-less { display: inline; }
 }
 
 .wrapper .publications ol.bibliography h2.year + li { margin-top: 0; }
+
+/* a soft clay wash comes up behind the entry under the pointer */
+.wrapper .publications ol.bibliography li::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -16px;
+  bottom: -16px;
+  left: -16px;
+  right: -16px;
+  width: auto;
+  height: auto;
+  border-radius: 18px;
+  background: var(--wash);
+  opacity: 0;
+  transform: scale(.985);
+  transition: opacity .25s ease, transform .35s cubic-bezier(.3, .7, .2, 1);
+  pointer-events: none;
+}
+
+.wrapper .publications ol.bibliography li:hover::before { opacity: 1; transform: none; }
+.wrapper .publications ol.bibliography li.is-collapsed::before { top: -8px; bottom: -8px; border-radius: 12px; }
 
 /* the entry that was jumped to, from the research map or a shared link */
 .wrapper .publications ol.bibliography li:target .title { text-decoration: underline; text-underline-offset: 4px; }
@@ -776,6 +830,7 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
 
 .wrapper .publications ol.bibliography li .title {
   color: var(--ink);
+  font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.4;
   margin-bottom: 5px;
@@ -831,7 +886,7 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
 }
 
 .wrapper .publications ol.bibliography li .links a.btn:hover { color: var(--acc-2); background-size: 100% 1px; }
-.wrapper .publications ol.bibliography li .links a:not(.btn) { display: inline-flex; text-decoration: none; }
+.wrapper .publications .stars { margin-left: 5px; color: var(--ink-faint); font-weight: 400; font-variant-numeric: tabular-nums; }
 
 /* Folding (publications.js): a collapsed entry is one row, venue and title */
 .wrapper .publications ol.bibliography li .pub-fold {
@@ -870,10 +925,16 @@ html.theme-dark .teaser-lightbox .tl-frame { background: #141311; }
 .wrapper .publications ol.bibliography li.is-collapsed .abstract,
 .wrapper .publications ol.bibliography li.is-collapsed .bibtex { display: none; }
 
-/* the venue column is as wide as a teaser, so all titles share one left edge */
-.wrapper .publications ol.bibliography li.is-collapsed .pub-row .abbr { width: 280px; }
+.wrapper .publications ol.bibliography li.is-collapsed .pub-fold { top: -2px; }
+
+/* one compact line: a narrow venue column, then the title */
+.wrapper .publications ol.bibliography li.is-collapsed .pub-row { gap: 18px; }
+.wrapper .publications ol.bibliography li.is-collapsed .pub-row .abbr { width: 118px; }
 .wrapper .publications ol.bibliography li.is-collapsed .abbr abbr { position: static; display: inline-block; vertical-align: top; }
-.wrapper .publications ol.bibliography li.is-collapsed .title { margin-bottom: 0; }
+.wrapper .publications ol.bibliography li.is-closing .title { color: var(--ink-soft); font-size: 0.95rem; font-weight: 500; }
+.wrapper .publications ol.bibliography li.is-closing .title a { color: inherit; }
+.wrapper .publications ol.bibliography li.is-collapsed .title { margin-bottom: 0; color: var(--ink-soft); font-size: 0.95rem; font-weight: 500; }
+.wrapper .publications ol.bibliography li.is-collapsed .title a { color: inherit; }
 
 /* ---------- abstract / bibtex panels ---------- */
 
@@ -1401,8 +1462,7 @@ html.theme-dark::-webkit-scrollbar-thumb, html.theme-dark ::-webkit-scrollbar-th
 }
 
 @media screen and (max-width: 760px) {
-  .wrapper .publications ol.bibliography li .teaser,
-  .wrapper .publications ol.bibliography li.is-collapsed .pub-row .abbr { width: 200px; }
+  .wrapper .publications ol.bibliography li .teaser { width: 200px; }
 }
 
 @media screen and (max-width: 600px) {

@@ -5,6 +5,7 @@
 
   var selectors = [
     'section > h2',
+    '.pub-head > h2',
     'section > p',
     'section > ul > li',
     '.about-contact',

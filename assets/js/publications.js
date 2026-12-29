@@ -54,7 +54,8 @@
       var q = n.getBoundingClientRect();
       return { x: q.left - r.left, y: q.top - r.top };
     };
-    return { h: r.height, mt: cs.marginTop, mb: cs.marginBottom, title: at('.title'), venue: at('.abbr abbr') };
+    var t = li.querySelector('.title').getBoundingClientRect();
+    return { h: r.height, tw: t.width, th: t.height, mt: cs.marginTop, mb: cs.marginBottom, title: at('.title'), venue: at('.abbr abbr') };
   }
 
   // Brief <-> full. The venue and the title travel between their two places,
@@ -90,6 +91,11 @@
         columns(li).forEach(function (n, i) { n.style.marginTop = held[i] + 'px'; });
         li._held = held;
       }
+      // the title takes its collapsed form at once (under the fade below), in the
+      // room it had, so its lines do not break anew when the animation ends
+      var ti = li.querySelector('.title');
+      ti.style.width = to.tw + 'px';
+      ti.style.minHeight = from.th + 'px';
       li.classList.add('is-closing');
     } else {
       li.classList.remove('is-collapsed');
@@ -105,7 +111,7 @@
       runs.push(n.animate(frames, opts));
     }
 
-    li.style.clipPath = 'inset(0 -12px)';            // the chevron hangs over the edge a little
+    li.style.clipPath = 'inset(-8px -16px)';         // room for the hover wash
     run(li, [{ height: from.h + 'px', marginTop: from.mt, marginBottom: from.mb },
              { height: to.h + 'px', marginTop: to.mt, marginBottom: to.mb }], { duration: T });
 
@@ -117,6 +123,9 @@
         ? [{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)' }]
         : [{ transform: 'translate(' + -dx + 'px,' + -dy + 'px)' }, { transform: 'none' }], { duration: T });
     });
+
+    // the title is set a little differently in the two views: soften the change
+    run(li.querySelector('.title a'), [{ opacity: .25 }, { opacity: 1 }], { duration: 300 });
 
     var hid = { opacity: 0, transform: 'scale(.94)' }, seen = { opacity: 1, transform: 'none' };
     run(li.querySelector('.teaser'), collapsed ? [seen, hid] : [hid, seen],
@@ -132,6 +141,7 @@
       clearTimeout(li._timer);
       if (collapsed) settle();
       li.classList.remove('is-closing');
+      li.querySelector('.title').style.width = li.querySelector('.title').style.minHeight = '';
       li.style.clipPath = '';
       runs.forEach(function (r) { r.cancel(); });
       if (collapsed) announce(li);
@@ -165,6 +175,18 @@
   }
   window.addEventListener('hashchange', function () { openTarget(false); });
   openTarget(true);
+
+  // Star counts beside the Code links; without an answer the link just says Code
+  if (window.fetch) all(document, '[data-stars]').forEach(function (a) {
+    fetch(a.getAttribute('data-stars')).then(function (r) { return r.json(); }).then(function (d) {
+      if (!/^[\d.]+k?$/.test(d.value)) return;
+      var n = document.createElement('span');
+      n.className = 'stars';
+      n.textContent = '\u2605 ' + d.value;
+      n.setAttribute('aria-label', d.value + ' stars on GitHub');
+      a.appendChild(n);
+    }).catch(function () {});
+  });
 
   // Abstract and BibTeX panels slide open and shut
   function slide(el, open, done) {
