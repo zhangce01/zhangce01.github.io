@@ -30,4 +30,11 @@
 <li>AVSS <span class="yr">’25</span></li>
 </ul>
 </div>
+<div class="service has-dot">
+<div class="entry-title">Teaching Assistant</div>
+<ul class="venues is-courses">
+<li>Computer Vision @ CMU <span class="yr">(Fall 2026)</span></li>
+<li>Linear Algebra @ SUSTech <span class="yr">(Fall 2021, Spring 2022, Fall 2022)</span></li>
+</ul>
+</div>
 </div>

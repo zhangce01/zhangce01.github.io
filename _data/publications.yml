@@ -22,7 +22,7 @@ main:
 
   - title: "GRAPE-Bench: When Vision Degrades, Does Video Reasoning Hold?"
     year: 2026
-    authors: <strong>Ce Zhang</strong>, Junyi He, Tianshi Ming, Jinxi He, Jianshu Zhang, Xiyuan Yang, Jianuo Zhu, Yicheng Tao, Xiyu Luo, Minghao Fu, Jiahui Zhu, Kehan Guo, Yunzhong Xiao, Jingyang Lin, Wei Chow, Lingdong Kong, Katia Sycara, Yaqi Xie
+    authors: <strong>Ce Zhang<sup>*</sup></strong>, Junyi He<sup>*</sup>, Tianshi Ming<sup>*</sup>, Jinxi He, Jianshu Zhang, Xiyuan Yang, Jianuo Zhu, Yicheng Tao, Xiyu Luo, Minghao Fu, Jiahui Zhu, Kehan Guo, Yunzhong Xiao, Jingyang Lin, Wei Chow, Lingdong Kong, Katia Sycara, Yaqi Xie <span class="eq-contrib">(<sup>*</sup>Equal contribution)</span>
     conference_short: Preprint
     conference: arXiv preprint arXiv:2611.33020, 2026.
     code: https://github.com/zhangce01/GRAPE-Bench

@@ -496,6 +496,7 @@ section li a.news-paper:hover { color: var(--acc); }
 /* a dot between two venues; the one that would start a line is clipped away */
 .wrapper section .venues { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 3px 0 0 -25px; clip-path: inset(0 0 0 24px); }
 section .venues > li { position: relative; margin: 0; padding: 0 0 0 25px; white-space: nowrap; }
+section .venues.is-courses > li { white-space: normal; }
 section .venues > li::before {
   content: "";
   position: absolute;
