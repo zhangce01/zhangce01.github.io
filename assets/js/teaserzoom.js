@@ -62,8 +62,9 @@
     if (poster) v.poster = poster.currentSrc || poster.src;
     if (still || film) v.controls = true;       // a project video can be scrubbed and unmuted
     // the 1440x900 / 60 fps cut of the same animation; the small file if it is missing
-    var base = el.getAttribute('data-src').replace('{theme}', t);
-    v.src = el.getAttribute('data-hd') || base.replace(/\.mp4$/, '-hd.mp4');
+    var dark = t === 'dark' && el.getAttribute('data-src-dark');
+    var base = dark || el.getAttribute('data-src').replace('{theme}', t);
+    v.src = (!dark && el.getAttribute('data-hd')) || base.replace(/\.mp4$/, '-hd.mp4');
     v.addEventListener('error', function fallback() {
       v.removeEventListener('error', fallback);
       v.src = base;

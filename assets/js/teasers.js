@@ -21,7 +21,8 @@
   }
 
   function srcFor(el, t) {
-    return el.getAttribute('data-src').replace('{theme}', t);
+    // a project video may have a dark cut of its own (data-src-dark)
+    return (t === 'dark' && el.getAttribute('data-src-dark')) || el.getAttribute('data-src').replace('{theme}', t);
   }
 
   function play(el) {
@@ -82,7 +83,7 @@
       var cur = el.getAttribute('data-theme');
       if (!cur || cur === t) return;
       // a project video is one file for both themes: nothing to swap
-      if (el.getAttribute('data-src').indexOf('{theme}') < 0) { el.setAttribute('data-theme', t); return; }
+      if (srcFor(el, t) === srcFor(el, cur)) { el.setAttribute('data-theme', t); return; }
       load(el, t, el.querySelector('video').currentTime);
     });
   }

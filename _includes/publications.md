@@ -24,9 +24,10 @@
 <div class="pub-row">
   <div class="col-sm-3 abbr" style="position: relative;padding-right: 15px;padding-left: 15px;">
     {% if link.teaser_film %}
-    <div class="teaser teaser-anim teaser-film z-depth-1" data-src="./assets/teasers/{{ link.teaser_film }}.mp4"{% if link.teaser_hd %} data-hd="{{ link.teaser_hd }}"{% endif %}>
+    <div class="teaser teaser-anim teaser-film z-depth-1" data-src="./assets/teasers/{{ link.teaser_film }}.mp4"{% if link.teaser_hd %} data-hd="{{ link.teaser_hd }}"{% endif %}{% if link.teaser_dark %} data-src-dark="./assets/teasers/{{ link.teaser_film }}-dark.mp4"{% endif %}>
       {% assign teaser_alt = link.title | split: ':' | first | prepend: 'Video overview of ' | escape %}
-      <img src="./assets/teasers/{{ link.teaser_film }}.webp" alt="{{ teaser_alt }}" width="960" height="540" loading="lazy" decoding="async">
+      <img{% if link.teaser_dark %} class="ta-light"{% endif %} src="./assets/teasers/{{ link.teaser_film }}.webp" alt="{{ teaser_alt }}" width="960" height="540" loading="lazy" decoding="async">
+      {% if link.teaser_dark %}<img class="ta-dark" src="./assets/teasers/{{ link.teaser_film }}-dark.webp" alt="{{ teaser_alt }}" width="960" height="540" loading="lazy" decoding="async">{% endif %}
       <video muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>
     </div>
     {% elsif link.teaser %}
@@ -66,6 +67,9 @@
       {% endif %}
       {% if link.website %} 
       <a href="{{ link.website }}" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:12px;">Website</a>
+      {% endif %}
+      {% if link.x %}
+      <a href="{{ link.x }}" class="btn btn-sm z-depth-0" role="button" target="_blank" rel="noopener" aria-label="Post on X" title="Post on X" style="font-size:12px;">X</a>
       {% endif %}
       {% if link.video %} 
       <a href="{{ link.video }}" class="btn btn-sm z-depth-0" role="button" target="_blank" style="font-size:12px;">Video</a>
