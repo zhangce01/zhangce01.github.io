@@ -26,6 +26,7 @@ main:
     conference_short: Preprint
     conference: arXiv preprint arXiv:2611.33020, 2026.
     code: https://github.com/zhangce01/GRAPE-Bench
+    dataset: https://huggingface.co/grape-lab
     website: /grape-bench/
     x: https://x.com/zhangce1203/status/2125637922150080837
     badge: https://img.shields.io/github/stars/zhangce01/GRAPE-Bench?style=social&label=Code+Stars
