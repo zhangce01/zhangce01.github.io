@@ -8,6 +8,7 @@
     '.pub-head > h2',
     'section > p',
     'section > ul > li',
+    '.service',
     '.about-contact',
     '.intern-box',
     '.ri-map',
@@ -26,8 +27,13 @@
   els.forEach(function (el) { el.classList.add('rv'); });
 
   var io = new IntersectionObserver(function (entries) {
+    var n = 0;
     entries.forEach(function (e) {
       if (e.isIntersecting) {
+        // things that arrive together follow one another by a beat
+        var el = e.target, wait = Math.min(n++, 7) * 55;
+        el.style.transitionDelay = wait + 'ms';
+        setTimeout(function () { el.style.transitionDelay = ''; }, wait + 700);
         e.target.classList.add('rv-in');
         io.unobserve(e.target);
       }

@@ -94,11 +94,12 @@ My research interests lie in general multi-modal large language models and agent
 
 ## News
 
-- <span class="news-date">Aug 2026</span> Wrapped up my summer internship at TikTok as a research scientist intern, where I worked on streaming video understanding.
-- <span class="news-date">Jun 2026</span> Our paper "LENS: Adaptive Spatio-Temporal Zooming for Keyframe Sampling in Long-Form Videos" is accepted to ECCV 2026.
-- <span class="news-date">Feb 2026</span> Our paper "Evolving Contextual Safety in Multi-Modal Large Language Models via Inference-Time Self-Reflective Memory" is accepted to CVPR 2026.
-- <span class="news-date">Jan 2026</span> Our paper "pySpatial: Generating 3D Visual Programs for Zero-Shot Spatial Reasoning" is accepted to ICLR 2026.
-{: .news}
+<ul class="news">
+<li><span class="news-date">Aug 2026</span> Wrapped up my summer internship at TikTok as a research scientist intern, where I worked on streaming video understanding.</li>
+<li><span class="news-date">Jun 2026</span> Our paper “<a class="news-paper" href="#pub-{{ p_lens.title | slugify }}">LENS: Adaptive Spatio-Temporal Zooming for Keyframe Sampling in Long-Form Videos</a>” is accepted to <span class="tag">ECCV 2026</span>.</li>
+<li><span class="news-date">Feb 2026</span> Our paper “<a class="news-paper" href="#pub-{{ p_echosafe.title | slugify }}">Evolving Contextual Safety in Multi-Modal Large Language Models via Inference-Time Self-Reflective Memory</a>” is accepted to <span class="tag">CVPR 2026</span>.</li>
+<li><span class="news-date">Jan 2026</span> Our paper “<a class="news-paper" href="#pub-{{ p_pyspatial.title | slugify }}">pySpatial: Generating 3D Visual Programs for Zero-Shot Spatial Reasoning</a>” is accepted to <span class="tag">ICLR 2026</span>.</li>
+</ul>
 
 <details class="news-more" markdown="0">
 <summary>
@@ -107,9 +108,9 @@ My research interests lie in general multi-modal large language models and agent
   <span class="nm-chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
 </summary>
 <ul>
-<li><span class="news-date">Jan 2026</span> Our paper "VScan: Rethinking Visual Token Reduction for Efficient Large Vision-Language Models" is accepted to TMLR.</li>
+<li><span class="news-date">Jan 2026</span> Our paper “<a class="news-paper" href="#pub-{{ p_vscan.title | slugify }}">VScan: Rethinking Visual Token Reduction for Efficient Large Vision-Language Models</a>” is accepted to <span class="tag">TMLR</span>.</li>
 <li><span class="news-date">Mar 2025</span> I will be joining the Ph.D. in Robotics program at Carnegie Mellon University (CMU) in Fall 2025.</li>
-<li><span class="news-date">Jan 2025</span> Our paper "Self-Correcting Decoding with Generative Feedback for Mitigating Hallucinations in Large Vision-Language Models" is accepted to ICLR 2025.</li>
+<li><span class="news-date">Jan 2025</span> Our paper “<a class="news-paper" href="#pub-{{ p_degf.title | slugify }}">Self-Correcting Decoding with Generative Feedback for Mitigating Hallucinations in Large Vision-Language Models</a>” is accepted to <span class="tag">ICLR 2025</span>.</li>
 </ul>
 </details>
 
