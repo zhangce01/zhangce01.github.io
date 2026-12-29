@@ -1,16 +1,15 @@
 // Cursor trail. On mouse devices the pointer becomes a small glowing dot that
 // draws a line along the path it has just travelled. Every point of the line
 // lives for about half a second (and the line never gets longer than MAXLEN),
-// so it thins and fades from the tail. The background dot grid bends out of
-// the line's way and lights up in the accent colour while it passes, then
-// settles back.
+// so it thins and fades from the tail. Around it a small network surfaces from
+// the background: scattered nodes, joined to their neighbours and, close by, to
+// the pointer. It fades with distance and disappears when the pointer leaves.
 //
-// Two fixed canvases are created here: .fx-field, behind the content, takes
-// over the dot grid from body::before so its dots can move; .fx-trail, above
-// everything, carries the line and the dot. Only the grid cells around the
-// trail are repainted, and the loop stops once the line has faded, so a
-// resting page costs nothing. Touch, reduced-motion, high-contrast and
-// no-canvas visitors keep the static CSS grid and their normal cursor.
+// Two fixed canvases are created here: .fx-field, behind the content, carries
+// the network; .fx-trail, above everything, carries the line and the dot. The
+// loop stops once everything has settled, so a resting page costs nothing.
+// Touch, reduced-motion, high-contrast and no-canvas visitors get a plain
+// background and their normal cursor.
 //
 // Over anything with a cursor of its own (links and buttons, the zoom-in
 // magnifier on the teasers, the zoom-out of the enlarged teaser, the grab hand
@@ -23,37 +22,28 @@
   // people who ask for more contrast often rely on a large system cursor
   if (matchMedia('(prefers-contrast: more)').matches || matchMedia('(forced-colors: active)').matches) return;
 
-  var PITCH = 24;     // grid spacing, same as the CSS grid in style.scss
   var LIFE = 520;     // ms a point of the line lives
   var MAXLEN = 640;   // px, the line is never longer than this
-  var REACH = 76;     // px, how far from the line the grid reacts
-  var PUSH = 9;       // px, a dot's displacement stays below this; with the dot
-                      // radius it must stay under PITCH / 2 so that a dot never
-                      // leaves its own cell (cells are repainted independently)
-  var AWAY = 0.40;    // how hard the line parts the dots sideways
-  var ALONG = 3.4;    // how far it drags them in its direction of travel
-  var GLOW = 2.4;     // how quickly dots near the line take the accent colour
-  var SPOT = 180;     // px, radius of the soft tint around the resting pointer
-  var NODE = 8;       // px, spacing of the points the grid reacts to
-  var LEVELS = 16;    // tint steps between a resting dot and a fully lit one
+  var NET = 190;      // px, radius of the network around the pointer
+  var CELL = 58;      // px, one node is scattered in every cell of this size
+  var EDGE = 82;      // px, nodes closer than this are joined
   // the glow: [width as a multiple of the line's, alpha] from wide and faint inwards
   var GLOWS = [[7.5, 0.016], [5.4, 0.028], [3.7, 0.045], [2.3, 0.075]];
   var TAU = Math.PI * 2;
-  var REACH2 = REACH * REACH, SPOT2 = SPOT * SPOT;
 
   // elements whose own cursor (pointer, zoom-in / zoom-out, grab, text) says what a click does
   var NATIVE = 'a[href], button, summary, select, input, textarea, [role="button"], ' +
     '.teaser-anim, .teaser-lightbox, .vg-canvas, .vg-tick, .vg-step, .back-to-top, .theme-toggle';
 
-  // dot = resting grid dot, acc = lit dot / line / glow, core = the pointer dot
+  // acc = network / line glow, core = the pointer dot
   // (centre, edge), rim = hairline that keeps the pointer visible on any content
   var LIGHT = {
-    dot: [154, 91, 60], dotA: 0, acc: [154, 91, 60], litA: 0.60,
+    acc: [154, 91, 60],
     line: [154, 91, 60], lineA: 0.90, glowA: 0.9,
     core: [[232, 170, 134], [154, 91, 60]], rim: 'rgba(255,255,255,0.95)', haloA: 0.26
   };
   var DARK = {
-    dot: [200, 148, 114], dotA: 0, acc: [200, 148, 114], litA: 0.55,
+    acc: [200, 148, 114],
     line: [236, 190, 158], lineA: 0.95, glowA: 1.5,
     core: [[255, 244, 234], [228, 176, 142]], rim: 'rgba(20,18,15,0.55)', haloA: 0.40
   };
@@ -73,12 +63,12 @@
   document.body.appendChild(trail);
 
   var mqDark = matchMedia('(prefers-color-scheme: dark)');
-  var cols = 0, rows = 0;
-  var pal = null, isDark = null, styles = [], radii = [], buckets = [];
+  var pal = null, isDark = null;
 
   // pointer state: show / nat / press ease towards their targets every frame
   // (nat = how far the dot has stepped aside for the system cursor)
   var mx = 0, my = 0, inside = false, live = false, broken = false;
+  var fx = 0, fy = 0;     // centre of the network, a little behind the pointer
   var show = 0, nat = 0, natT = 0, press = 0, pressT = 0;
 
   // raw samples of the path, oldest first
@@ -87,11 +77,7 @@
   var cx = [], cy = [], cl = [], cn = 0;
   // the smoothed line, tail to head, with each vertex's remaining life (0..1)
   var vx = [], vy = [], vl = [], vn = 0, v0 = 0;
-  // evenly spaced points along the line that the grid reacts to
-  var nx = [], ny = [], ntx = [], nty = [], nw = [], nn = 0;
-  var nb = [0, 0, 0, 0];
-
-  var prevCells = null;   // grid cells repainted last frame
+  var prevField = null;   // rectangle drawn on the field canvas last frame
   var prevTrail = null;   // rectangle drawn on the trail canvas last frame
   var raf = 0, lastT = 0, dead = false;
 
@@ -105,109 +91,57 @@
     if (dark === isDark) return false;
     isDark = dark;
     pal = dark ? DARK : LIGHT;
-    for (var k = 0; k <= LEVELS; k++) {
-      var t = k / LEVELS, m = Math.min(1, t * 1.8);
-      styles[k] = rgba([
-        Math.round(pal.dot[0] + (pal.acc[0] - pal.dot[0]) * m),
-        Math.round(pal.dot[1] + (pal.acc[1] - pal.dot[1]) * m),
-        Math.round(pal.dot[2] + (pal.acc[2] - pal.dot[2]) * m)
-      ], pal.dotA + (pal.litA - pal.dotA) * t);
-      radii[k] = 1.2 + 0.5 * t;
-      buckets[k] = buckets[k] || [];
-    }
     return true;
   }
 
-  // ---------- the dot grid ----------
+  // ---------- the network ----------
 
-  // Repaint whole cells i0..i1 x j0..j1: every dot is drawn where the line has
-  // pushed it, in the colour the line and the pointer have lent it.
-  function paintCells(i0, j0, i1, j1) {
-    if (i0 < 0) i0 = 0;
-    if (j0 < 0) j0 = 0;
-    if (i1 > cols - 1) i1 = cols - 1;
-    if (j1 > rows - 1) j1 = rows - 1;
-    if (i1 < i0 || j1 < j0) return;
-    fg.clearRect(i0 * PITCH, j0 * PITCH, (i1 - i0 + 1) * PITCH, (j1 - j0 + 1) * PITCH);
+  // a fixed pseudo-random number in 0..1 for a cell, so nodes stay where they are
+  function rnd(a, b) {
+    var v = Math.sin(a + b) * 43758.5453;
+    return v - Math.floor(v);
+  }
 
-    var k, b, n;
-    for (k = 0; k <= LEVELS; k++) buckets[k].length = 0;
-
-    for (var j = j0; j <= j1; j++) {
-      var py = j * PITCH + PITCH / 2;
-      for (var i = i0; i <= i1; i++) {
-        var px = i * PITCH + PITCH / 2;
-        var ox = 0, oy = 0, lit = 0;
-
-        if (nn && px > nb[0] && px < nb[2] && py > nb[1] && py < nb[3]) {
-          var sum = 0;
-          for (n = 0; n < nn; n++) {
-            var dx = px - nx[n];
-            if (dx > REACH || dx < -REACH) continue;
-            var dy = py - ny[n];
-            if (dy > REACH || dy < -REACH) continue;
-            var u = 1 - (dx * dx + dy * dy) / REACH2;
-            if (u <= 0) continue;
-            var f = u * u * nw[n];
-            ox += f * (dx * AWAY + ntx[n] * ALONG);
-            oy += f * (dy * AWAY + nty[n] * ALONG);
-            sum += f;
-          }
-          var m = Math.sqrt(ox * ox + oy * oy);
-          if (m > 0.01) {
-            // soft limit: nearly linear for small pushes, never reaches PUSH
-            var e2 = Math.exp(2 * m / PUSH), s = PUSH * (e2 - 1) / (e2 + 1) / m;
-            ox *= s;
-            oy *= s;
-          }
-          lit = 1 - Math.exp(-sum * GLOW);
-        }
-
-        if (show > 0.01) {
-          var ex = px - mx, ey = py - my, d2 = ex * ex + ey * ey;
-          if (d2 < SPOT2) {
-            var q = 1 - Math.sqrt(d2) / SPOT;
-            q = q * q * show * 0.7;
-            if (q > lit) lit = q;
-          }
-        }
-
-        k = lit < 0.02 ? 0 : Math.min(LEVELS, Math.ceil(lit * LEVELS));
-        if (k === 0 && pal.dotA === 0) continue;
-        buckets[k].push(px + ox, py + oy);
-      }
-    }
-
-    for (k = 0; k <= LEVELS; k++) {
-      b = buckets[k];
-      if (!b.length) continue;
-      var r = radii[k];
-      fg.fillStyle = styles[k];
-      fg.beginPath();
-      for (n = 0; n < b.length; n += 2) {
-        fg.moveTo(b[n] + r, b[n + 1]);
-        fg.arc(b[n], b[n + 1], r, 0, TAU);
-      }
-      fg.fill();
-    }
+  function stroke(ax, ay, bx, by, alpha) {
+    fg.strokeStyle = rgba(pal.acc, alpha);
+    fg.beginPath();
+    fg.moveTo(ax, ay);
+    fg.lineTo(bx, by);
+    fg.stroke();
   }
 
   function paintField() {
-    var cur = null;
-    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    if (nn) { x0 = nb[0]; y0 = nb[1]; x1 = nb[2]; y1 = nb[3]; }
-    if (show > 0.01) {
-      x0 = Math.min(x0, mx - SPOT); y0 = Math.min(y0, my - SPOT);
-      x1 = Math.max(x1, mx + SPOT); y1 = Math.max(y1, my + SPOT);
+    if (prevField) fg.clearRect(prevField[0], prevField[1], prevField[2], prevField[2]);
+    prevField = null;
+    if (show < 0.01) return;
+
+    var pts = [], i, j, a, b, d;
+    var i0 = Math.floor((fx - NET) / CELL) - 1, i1 = Math.ceil((fx + NET) / CELL);
+    var j0 = Math.floor((fy - NET) / CELL) - 1, j1 = Math.ceil((fy + NET) / CELL);
+    for (i = i0; i <= i1; i++) {
+      for (j = j0; j <= j1; j++) {
+        var px = (i + 0.15 + 0.7 * rnd(i * 127.1, j * 311.7)) * CELL;
+        var py = (j + 0.15 + 0.7 * rnd(i * 269.5, j * 183.3)) * CELL;
+        d = 1 - Math.sqrt((px - fx) * (px - fx) + (py - fy) * (py - fy)) / NET;
+        if (d > 0) pts.push([px, py, d]);
+      }
     }
-    if (x1 >= x0) {
-      cur = [Math.floor(x0 / PITCH), Math.floor(y0 / PITCH), Math.floor(x1 / PITCH), Math.floor(y1 / PITCH)];
+
+    fg.lineWidth = 1;
+    for (i = 0; i < pts.length; i++) {
+      a = pts[i];
+      for (j = i + 1; j < pts.length; j++) {
+        b = pts[j];
+        d = Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]));
+        if (d < EDGE) stroke(a[0], a[1], b[0], b[1], 0.5 * Math.min(a[2], b[2]) * (1 - d / 100) * show);
+      }
+      if (a[2] > 0.5) stroke(a[0], a[1], fx, fy, (a[2] - 0.5) * 0.9 * show);
+      fg.fillStyle = rgba(pal.acc, 0.75 * a[2] * show);
+      fg.beginPath();
+      fg.arc(a[0], a[1], 1.2 + 1.2 * a[2], 0, TAU);
+      fg.fill();
     }
-    if (cur || prevCells) {
-      var a = cur || prevCells, b = prevCells || cur;
-      paintCells(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3]));
-    }
-    prevCells = cur;
+    prevField = [Math.floor(fx - NET - 4), Math.floor(fy - NET - 4), 2 * NET + 9];
   }
 
   // ---------- the line ----------
@@ -269,37 +203,6 @@
       if (cap < vl[i]) vl[i] = cap;
       if (vl[i] <= 0) { vl[i] = 0; v0 = i; break; }
     }
-  }
-
-  // Resample the line every NODE px, head first, into the points the grid
-  // reacts to. Each carries the line's direction of travel and a weight that
-  // fades with the line, so the grid relaxes as the line dies.
-  function buildNodes() {
-    nn = 0;
-    nb[0] = nb[1] = Infinity; nb[2] = nb[3] = -Infinity;
-    if (vn - v0 < 2) return;
-    var need = NODE / 2;
-    for (var i = vn - 1; i > v0; i--) {
-      var ax = vx[i], ay = vy[i], bx = vx[i - 1], by = vy[i - 1];
-      var seg = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
-      if (seg < 0.001) continue;
-      var tx = (ax - bx) / seg, ty = (ay - by) / seg;   // towards the head
-      while (need <= seg) {
-        var u = need / seg;
-        var l = vl[i] + (vl[i - 1] - vl[i]) * u;
-        var x = ax + (bx - ax) * u, y = ay + (by - ay) * u;
-        nx[nn] = x; ny[nn] = y; ntx[nn] = tx; nty[nn] = ty;
-        nw[nn] = Math.pow(l, 1.2) * NODE / REACH;
-        nn++;
-        if (x < nb[0]) nb[0] = x;
-        if (y < nb[1]) nb[1] = y;
-        if (x > nb[2]) nb[2] = x;
-        if (y > nb[3]) nb[3] = y;
-        need += NODE;
-      }
-      need -= seg;
-    }
-    nb[0] -= REACH; nb[1] -= REACH; nb[2] += REACH; nb[3] += REACH;
   }
 
   function paintTrail() {
@@ -415,12 +318,18 @@
     nat = natT ? ease(nat, natT, dt, 50) : 0;
     press = ease(press, pressT, dt, 50);
 
+    // the network glides after the pointer; it starts right under it
+    if (show < 0.02 && inside) { fx = mx; fy = my; }
+    var glide = 1 - Math.exp(-dt / 70);
+    fx += (mx - fx) * glide;
+    fy += (my - fy) * glide;
+    var moving = show > 0.01 && Math.abs(mx - fx) + Math.abs(my - fy) > 0.3;
+
     buildLine(now);
-    buildNodes();
     paintField();
     paintTrail();
 
-    if (sx.length || show !== showT || nat !== natT || press !== pressT) kick();
+    if (sx.length || moving || show !== showT || nat !== natT || press !== pressT) kick();
     else lastT = 0;
   }
 
@@ -438,7 +347,7 @@
     if (!raf && !dead) raf = requestAnimationFrame(frame);
   }
 
-  // anything goes wrong: give the visitor their cursor and the CSS grid back
+  // anything goes wrong: give the visitor their cursor back
   function shutdown() {
     dead = true;
     root.classList.remove('fx-cursor');
@@ -456,17 +365,13 @@
     field.height = trail.height = Math.round(h * d);
     fg.setTransform(field.width / w, 0, 0, field.height / h, 0, 0);
     tg.setTransform(trail.width / w, 0, 0, trail.height / h, 0, 0);
-    cols = Math.ceil(w / PITCH);
-    rows = Math.ceil(h / PITCH);
-    prevCells = null;
+    prevField = null;
     prevTrail = null;
-    paintCells(0, 0, cols - 1, rows - 1);
     kick();
   }
 
   function retheme() {
     if (dead || !theme()) return;
-    paintCells(0, 0, cols - 1, rows - 1);
     kick();
   }
 
