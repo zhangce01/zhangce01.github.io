@@ -16,7 +16,7 @@ Hi there! I'm **Ce Zhang** <span class="wave" aria-hidden="true">👋</span> I a
         <span>Advisor: <a href="https://www.cs.cmu.edu/~sycara/" target="_blank" rel="noopener">Prof. Katia Sycara</a></span>
       </div>
     </div>
-    <img class="entry-logo" src="./assets/img/logo_cmu.svg" alt="Carnegie Mellon University">
+    <img class="entry-logo is-seal" src="./assets/img/logo_cmu.svg" alt="Carnegie Mellon University">
   </div>
   <div class="entry">
     <div class="entry-when">2023 – 2024</div>
@@ -27,7 +27,7 @@ Hi there! I'm **Ce Zhang** <span class="wave" aria-hidden="true">👋</span> I a
         <span>Advisor: <a href="https://www.cs.cmu.edu/~sycara/" target="_blank" rel="noopener">Prof. Katia Sycara</a></span>
       </div>
     </div>
-    <img class="entry-logo" src="./assets/img/logo_cmu.svg" alt="Carnegie Mellon University">
+    <img class="entry-logo is-seal" src="./assets/img/logo_cmu.svg" alt="Carnegie Mellon University">
   </div>
   <div class="entry">
     <div class="entry-when">2019 – 2023</div>
@@ -38,7 +38,7 @@ Hi there! I'm **Ce Zhang** <span class="wave" aria-hidden="true">👋</span> I a
         <span>Advisor: <a href="https://www.sustech.edu.cn/en/faculties/zhihaihe.html" target="_blank" rel="noopener">Prof. Zhihai He</a></span>
       </div>
     </div>
-    <img class="entry-logo" src="./assets/img/logo_sustech.png" alt="Southern University of Science and Technology">
+    <img class="entry-logo is-seal" src="./assets/img/logo_sustech.png" alt="Southern University of Science and Technology">
   </div>
 </div>
 

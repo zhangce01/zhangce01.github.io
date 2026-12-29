@@ -1,10 +1,16 @@
 {% assign pubs_by_year = site.data.publications.main | group_by: "year" %}
 <div class="pub-head">
 <h2 id="publications">Publications</h2>
+<div class="pub-controls">
+<div class="pub-filter" role="group" aria-label="Which papers to show">
+  <button type="button" data-show="selected" aria-pressed="true">Selected</button>
+  <button type="button" data-show="all" aria-pressed="false">All</button>
+</div>
 <div class="year-jump">
 {% for group in pubs_by_year %}
   <a href="#year-{{ group.name }}">{{ group.name }}</a>
 {% endfor %}
+</div>
 </div>
 </div>
 

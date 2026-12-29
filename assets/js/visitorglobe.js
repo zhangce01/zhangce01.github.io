@@ -253,10 +253,10 @@
     canvas.width = Math.round(w * d);
     canvas.height = Math.round(h * d);
     g.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
-    // as big as the height allows; on a wide column it moves to the right and
-    // leaves the left to the visitor count, on a narrow one it sits centred
-    R = Math.min((h - TOP) / SHOWN, w * 0.47);
-    cx = w > 2 * R + 170 ? w - R - 24 : w / 2;
+    // as big as the height allows; on a wide column it sits at the right,
+    // clear of the visitor count, on a narrow one it is centred
+    R = Math.min((h - TOP) / SHOWN, w * 0.38);
+    cx = w > 2 * R + 190 ? w - R - 10 : w / 2;
     cy = TOP + R;
     cut = (cy - h) / R;
     // dots keep their proportion to the gaps between them on a smaller globe

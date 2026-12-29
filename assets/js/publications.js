@@ -1,5 +1,6 @@
 // Toggle abstract / bibtex panels, copy bibtex to clipboard, and fold / unfold
-// the cards: a collapsed card shows only its venue badge and its title.
+// the cards: a collapsed card shows only its venue badge and its title. The
+// Selected view leaves out the cards marked `collapsed` in publications.yml.
 (function () {
   var cards = document.querySelectorAll('.publications ol.bibliography > li');
 
@@ -167,11 +168,52 @@
     })(cards[c]);
   }
 
+  // ---------- Selected / All ----------
+
+  var picks = all(document, '.pub-filter button');
+  var heads = all(document, '.publications h2.year');
+  // the cards that start collapsed are the ones outside the selection
+  var others = Array.prototype.filter.call(cards, function (li) { return li.classList.contains('is-collapsed'); });
+
+  function show(mode, instant) {
+    var everything = mode === 'all';
+    picks.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-show') === mode ? 'true' : 'false'); });
+    others.forEach(function (li) { li.classList.toggle('is-out', !everything); });
+    // a year without a selected paper goes too; its link in the index grows faint
+    heads.forEach(function (h) {
+      var n = h.nextElementSibling, some = false;
+      while (n && n.tagName !== 'H2') { if (n.tagName === 'LI' && !n.classList.contains('is-out')) some = true; n = n.nextElementSibling; }
+      h.classList.toggle('is-out', !some);
+      var a = document.querySelector('.year-jump a[href="#' + h.id + '"]');
+      if (a) a.classList.toggle('is-dim', !some);
+    });
+    if (everything && !instant && canMove) others.forEach(function (li) {
+      li.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
+    });
+    window.dispatchEvent(new Event('resize'));       // the page got longer or shorter
+  }
+
+  if (picks.length) {
+    picks.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-show')); }); });
+    // a link to something the selection leaves out (an old paper, 2023) brings it back first
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      var t = a && document.getElementById(a.getAttribute('href').slice(1));
+      if (t && t.classList.contains('is-out')) show('all', true);
+    }, true);
+    show('selected', true);
+  }
+
   // jumping to a collapsed card (a Research Interests pill, a shared link) opens it
   function openTarget(instant) {
     var id = decodeURIComponent((location.hash || '').slice(1));
     var li = id && document.getElementById(id);
-    if (li && li.classList && li.classList.contains('is-collapsed')) setFold(li, false, instant);
+    if (!li) return;
+    var out = li.classList.contains('is-out');
+    if (out) show('all', true);
+    if (li.classList.contains('is-collapsed')) setFold(li, false, instant);
+    // the browser could not scroll to it while it was hidden
+    if (out) li.scrollIntoView({ behavior: 'instant', block: 'start' });
   }
   window.addEventListener('hashchange', function () { openTarget(false); });
   openTarget(true);

@@ -299,27 +299,60 @@ header h1.name {
 header .who p { margin: 0; line-height: 1.6; }
 header .who .email { color: var(--ink-faint); }
 
-.social-icons { display: flex; gap: 18px; margin-top: 14px; }
+/* five line icons in clay; their names come up under them */
+.social-icons { display: flex; gap: 12px; margin: 14px 0 0 -4px; }
 
 .wrapper .social-icons a {
+  position: relative;
+  display: block;
   width: auto;
   height: auto;
   margin: 0;
-  padding: 4px 0;
-  border-radius: 2px;
+  padding: 4px;
+  border-radius: 4px;
   color: var(--acc) !important;
-  font-size: 1.1rem;
   line-height: 1;
-  transition: transform .2s ease, color .2s ease;
+  transition: color .2s ease;
 }
 
-.wrapper .social-icons a:hover {
-  background: none;
-  color: var(--acc-2) !important;
-  transform: translateY(-2px);
+.social-icons svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .2s ease;
 }
 
-.social-icons .x-mark { display: block; width: .95em; height: .95em; margin-top: .02em; }
+.wrapper .social-icons a:hover { background: none; color: var(--acc-2) !important; }
+.social-icons a:hover svg { transform: translateY(-2px); }
+
+.social-icons a::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: calc(100% + 5px);
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--acc);
+  color: var(--card);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -4px);
+  transition: opacity .16s ease, transform .16s ease, visibility .16s;
+  pointer-events: none;
+}
+
+.social-icons a:hover::after,
+.social-icons a:focus-visible::after { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 
 /* ---------- content column ---------- */
 
@@ -460,11 +493,33 @@ section li a.news-paper:hover { color: var(--acc); }
 /* reviewing: venue names in ink, years behind them */
 .service { position: relative; padding-left: 22px; margin-bottom: 1.1rem; }
 
-section .venues { display: flex; flex-wrap: wrap; gap: 3px 22px; margin: 3px 0 0; }
-section .venues > li { margin: 0; padding: 0; white-space: nowrap; }
-section .venues > li::before { content: none; }
+/* a dot between two venues; the one that would start a line is clipped away */
+.wrapper section .venues { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 3px 0 0 -25px; clip-path: inset(0 0 0 24px); }
+section .venues > li { position: relative; margin: 0; padding: 0 0 0 25px; white-space: nowrap; }
+section .venues > li::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: calc(0.8em - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  opacity: .6;
+  transform: none;
+}
 .venues .yr { color: var(--ink-faint); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
-.venues .award { margin-left: 3px; color: var(--acc); font-size: 0.86rem; font-weight: 500; }
+.venues .award {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--acc);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
 
 
 .entry {
@@ -497,6 +552,18 @@ section .venues > li::before { content: none; }
   html:not(.theme-light) .entry-logo { box-sizing: content-box; padding: 4px; margin-top: 1px; border-radius: 4px; background: #fff; }
 }
 html.theme-dark .entry-logo { box-sizing: content-box; padding: 4px; margin-top: 1px; border-radius: 4px; background: #fff; }
+
+/* the university seals, cut to a circle */
+html .wrapper .entry-logo.is-seal {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  margin-top: 3px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: cover;
+}
 
 section .news > li,
 section .news-more li { padding-left: var(--when); }
@@ -653,13 +720,46 @@ details.news-more[open] .nm-less { display: inline; }
 
 /* ---------- publications ---------- */
 
-/* the heading and the year index share a line */
+/* the heading, the choice of papers and the year index share a line */
 .pub-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
 
 .wrapper .publications { margin-top: 0; }
 .publications ol.bibliography > br { display: none; }
 
+.publications .is-out { display: none !important; }
+
+.pub-controls { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+
+.pub-filter { display: flex; gap: 16px; padding-right: 18px; border-right: 1px solid var(--line); line-height: 1.2; }
+
+.pub-filter button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+.pub-filter button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 2px;
+  background: var(--acc);
+  transform: scaleX(0);
+  transition: transform .3s cubic-bezier(.3, .7, .2, 1);
+}
+.pub-filter button:hover { color: var(--acc); }
+.pub-filter button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.pub-filter button[aria-pressed="true"]::after { transform: none; }
+
 .year-jump { display: flex; flex-wrap: wrap; gap: 18px; }
+.year-jump a.is-dim { opacity: .5; }
 
 .year-jump a { color: var(--ink-faint); font-size: 0.9rem; text-decoration: none; }
 .year-jump a:hover { color: var(--acc); }
@@ -1546,7 +1646,10 @@ html.theme-dark::-webkit-scrollbar-thumb, html.theme-dark ::-webkit-scrollbar-th
   .entry { grid-template-columns: minmax(0, 1fr) auto; }
   .entry-when { grid-column: 1 / -1; }
   section .news > li, section .news-more li, .entry.has-dot { padding-left: 22px; }
-  section .venues { gap: 3px 16px; }
+  .pub-head { display: block; }
+  .pub-controls { justify-content: space-between; margin: -4px 0 0; }
+  .pub-filter { padding-right: 0; border-right: 0; }
+  .year-jump { gap: 14px; }
   .has-dot .entry-when { padding-left: 0; }
   .news-date { float: none; display: block; width: auto; margin-left: 0; }
   details.news-more > summary { margin-left: 22px; }
@@ -1579,7 +1682,7 @@ html.theme-dark::-webkit-scrollbar-thumb, html.theme-dark ::-webkit-scrollbar-th
   }
 
   .rv { opacity: 1 !important; transform: none !important; }
-  .topbar, .fx-field, .fx-trail, .back-to-top, .scroll-progress, .year-jump, .teaser-lightbox,
+  .topbar, .fx-field, .fx-trail, .back-to-top, .scroll-progress, .pub-controls, .teaser-lightbox,
   .vg-canvas, .vg-hint, .vg-top, .vg-pin { display: none !important; }
 
   header { margin-top: 1.2em; }
